@@ -69,6 +69,17 @@ export default function AdminSidebar() {
         Métodos de pago
       </NavLink>
 
+        <NavLink to="/admin/metodos-envio" className={itemClass}>
+          <svg className={styles.icono} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M1 3h15v13H1z" />
+            <path d="M16 8h4l3 3v5h-7z" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+          Formas de envío
+        </NavLink>
+
       <NavLink to="/admin/productos" className={itemClass}>
         <svg
           className={styles.icono}
