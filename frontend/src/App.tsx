@@ -10,6 +10,7 @@ import Categories from './page/categories/categories';
 import Login from './page/login/login';
 import Register from './page/register/register';
 import { AuthProvider } from './context/authContext/authProvider';
+import { useAuth } from './context/authContext/useAuth';
 // import Contact from './page/contact/contact';
 // import AboutUs from './page/aboutUs/aboutUs';
 import ProtectedRoute from './component/protectedRoute/protectedRoute';
@@ -43,6 +44,15 @@ function ClientLayout() {
   );
 }
 
+function CartRoute() {
+  const { identity, checking } = useAuth();
+
+  if (checking) return <p>Cargando.</p>;
+  if (identity?.tipo === 'admin') return <Navigate to="/" replace />;
+
+  return <Cart />;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -54,7 +64,7 @@ function App() {
             {/* Pendiente: <Route path="/contacto" element={<Contact />} /> */}
             {/* Pendiente: <Route path="/sobre-nosotros" element={<AboutUs />} /> */}
             <Route path="/producto/:id" element={<ProductDetail />} />
-            <Route path="/carrito" element={<Cart />} />
+            <Route path="/carrito" element={<CartRoute />} />
             <Route path="/categorias" element={<Categories />} />
             <Route path="/login" element={<Login tipo="cliente" />} />
             <Route path="/registro" element={<Register />} />
