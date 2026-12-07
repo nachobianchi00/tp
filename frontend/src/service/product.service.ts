@@ -42,6 +42,15 @@ export async function updateProduct(id: number, product: ProductInput): Promise<
   return data;
 }
 
+export async function uploadProductImage(id: number, photo: File): Promise<ProductType> {
+  const { data } = await http<{ data: ProductType }>(`/productos/${id}/imagen`, {
+    method: 'PUT',
+    headers: { 'Content-Type': photo.type },
+    body: photo,
+  });
+  return data;
+}
+
 export async function deleteProduct(id: number): Promise<void> {
   await http(`/productos/${id}`, { method: 'DELETE' });
 }

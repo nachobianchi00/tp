@@ -24,8 +24,8 @@ export default function RelatedProduct({ currentProduct }: RelatedProductProps) 
       <h3 className={styles.titulo}>Productos relacionados</h3>
       <div className={styles.grid}>
         {related.map((p) => (
-          <Link key={p.id} to={`/producto/${p.id}`} className={styles.card}>
-            <img src={productImage(p.nombre)} alt={p.nombre} className={styles.imagen} />
+          <Link key={p.id} to={`/producto/${p.id}`} className={styles.card} >
+            <img src={productImage(p.nombre, p.imagenUrl)} alt={p.nombre} className={styles.imagen} />
             <p className={styles.nombre}>{p.nombre}</p>
             <p className={styles.precio}>${p.precio}</p>
           </Link>

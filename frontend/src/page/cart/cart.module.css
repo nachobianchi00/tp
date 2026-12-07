@@ -59,6 +59,7 @@
   border-radius: 8px;
   background: var(--color-bg-light);
   flex-shrink: 0;
+  border: 1px solid var(--color-border);
 }
 
 .itemInfo {
