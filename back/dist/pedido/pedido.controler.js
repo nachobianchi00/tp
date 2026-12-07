@@ -1,5 +1,5 @@
 import { parseRouteId } from '../shared/route-params.js';
-import { cancelarPedido, confirmarPedido, createPedido, deletePedido, findAllPedidos, findPedido, updatePedido, } from './pedido.service.js';
+import { cancelarPedido, confirmarPedido, createPedido, deletePedido, entregarPedido, findAllPedidos, findPedido, updatePedido, } from './pedido.service.js';
 async function findAll(_req, res) {
     const user = _req.session;
     res.json({
@@ -38,4 +38,10 @@ async function cancel(req, res) {
         data: await cancelarPedido(parseRouteId(req.params.id)),
     });
 }
-export { findAll, findOne, add, update, remove, confirm, cancel };
+async function deliver(req, res) {
+    res.json({
+        message: 'pedido marked as delivered',
+        data: await entregarPedido(parseRouteId(req.params.id)),
+    });
+}
+export { findAll, findOne, add, update, remove, confirm, cancel, deliver };
