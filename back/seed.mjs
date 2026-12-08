@@ -32,8 +32,10 @@ async function uploadImage(productId, fileName) {
       body: await readFile(new URL(fileName, IMAGES_DIR)),
     })
     if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? res.status)
+    return true
   } catch (error) {
     console.warn(`No se pudo subir la foto ${fileName}: ${error.message}`)
+    return false
   }
 }
 
@@ -52,24 +54,38 @@ if (!loginResponse.ok) throw new Error(`Admin login failed: ${loginData.message}
 sessionCookie = loginResponse.headers.get('set-cookie')?.split(';', 1)[0]
 if (!sessionCookie) throw new Error('Admin login did not return a session cookie')
 
-const existentes = await (await fetch(`${API}/categorias`)).json()
-if (existentes.data.length > 0) {
-  console.log('Ya hay categorías cargadas. No se hizo nada.')
-  process.exit(0)
+// El seed solo completa lo que falta: no borra ni pisa nada de lo que ya hay.
+// Se puede correr varias veces sin duplicar datos.
+async function get(path) {
+  const res = await fetch(`${API}${path}`, { headers: { Cookie: sessionCookie } })
+  const json = await res.json()
+  if (!res.ok) throw new Error(`${path}: ${json.message}`)
+  return json.data
 }
 
-// Categorías: guardamos el id de cada una por nombre
+// Para comparar nombres sin importar mayúsculas, tildes ni espacios de más
+const key = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+
+// Categorías: guardamos el id de cada una por nombre (reusamos las que ya existen)
 const nombresCategorias = ['Ofertas', 'Almacén', 'Bebidas', 'Lácteos', 'Frutas y verduras', 'Carnes', 'Limpieza', 'Panadería']
 const cat = {}
+const existingCategories = new Map((await get('/categorias')).map((c) => [key(c.nombre), c.id]))
+let createdCategories = 0
 for (const nombre of nombresCategorias) {
+  const existingId = existingCategories.get(key(nombre))
+  if (existingId !== undefined) {
+    cat[nombre] = existingId
+    continue
+  }
   cat[nombre] = (await post('/categorias', { nombre })).id
+  createdCategories++
 }
 
 // [nombre, descripcion, precio, stock, categorías, foto (opcional)]
 const productos = [
   ['Arroz largo fino 1 kg', 'Arroz largo fino de grano suelto.', 1850, 60, ['Almacén', 'Ofertas']],
   ['Fideos spaghetti 500 g', 'Fideos secos de sémola.', 1200, 80, ['Almacén']],
-  ['Aceite de girasol 1,5 L', 'Aceite de girasol para cocinar.', 3200, 40, ['Almacén'], 'aceite-girasol-natura.webp'],
+  ['Aceite de girasol 900 ml', 'Aceite de girasol para cocinar.', 3200, 40, ['Almacén'], 'aceite-girasol-natura.webp'],
   ['Yerba mate 1 kg', 'Yerba mate con palo.', 5400, 35, ['Almacén']],
   ['Azúcar 1 kg', 'Azúcar blanca refinada.', 1500, 70, ['Almacén'], 'azucar-ledesma-1kg.jpg'],
   ['Harina 000 1 kg', 'Harina de trigo para todo uso.', 1100, 90, ['Almacén']],
@@ -78,7 +94,7 @@ const productos = [
   ['Agua mineral 2 L', 'Agua mineral sin gas.', 1400, 100, ['Bebidas']],
   ['Cerveza lager 1 L', 'Cerveza rubia en botella retornable.', 2600, 30, ['Bebidas']],
   ['Jugo de naranja 1 L', 'Jugo de naranja exprimido.', 1900, 25, ['Bebidas']],
-  ['Vino tinto blend 750 ml', 'Vino tinto blend.', 6800, 0, ['Bebidas'], 'vino-tinto-canciller-blend.png'],
+  ['Vino tinto malbec 750 ml', 'Vino tinto malbec mendocino.', 6800, 0, ['Bebidas'], 'vino-tinto-canciller-blend.png'],
   ['Leche entera 1 L', 'Leche entera larga vida.', 1600, 120, ['Lácteos', 'Ofertas'], 'leche-entera-serenisima-1l.webp'],
   ['Yogur natural 1 kg', 'Yogur natural firme.', 2100, 30, ['Lácteos'], 'yogur-gandara-natural.jpg'],
   ['Queso cremoso 1 kg', 'Queso cremoso para fundir.', 9500, 20, ['Lácteos'], 'queso-cremon.jpg'],
@@ -146,15 +162,44 @@ const productos = [
   // Limpieza
   ['Shampoo anticaída 180 ml', 'Shampoo anticaída.', 3800, 40, ['Limpieza'], 'shampoo-head-shoulders.webp'],
 ]
+
+// Productos que ya existen, por nombre
+const existingProducts = new Map((await get('/productos')).map((p) => [key(p.nombre), p]))
+let createdProducts = 0
+let uploadedPhotos = 0
 for (const [nombre, descripcion, precio, cantidad, categorias, photo] of productos) {
+  const existing = existingProducts.get(key(nombre))
+  if (existing) {
+    // Los ya cargados no se modifican, solo se le pone la foto si todavía no tiene
+    if (photo && !existing.imagenUrl && (await uploadImage(existing.id, photo))) uploadedPhotos++
+    continue
+  }
   const product = await post('/productos', { nombre, descripcion, precio, cantidad, categorias: categorias.map((c) => cat[c]) })
-  if (photo) await uploadImage(product.id, photo)
+  createdProducts++
+  if (photo && (await uploadImage(product.id, photo))) uploadedPhotos++
 }
 
-// Métodos de envío y de pago
-await post('/metodos-envio', { descripcion: 'Retiro en sucursal', costo: 0, requiereDireccion: false, tiempoEstimado: 'Disponible en el día' })
-await post('/metodos-envio', { descripcion: 'Envío a domicilio', costo: 2500, requiereDireccion: true, tiempoEstimado: '24 a 48 hs' })
-await post('/metodos-pago', { descripcion: 'Efectivo' })
-await post('/metodos-pago', { descripcion: 'Transferencia bancaria' })
+// Métodos de envío y de pago: se crean solo los que no existen (por descripción)
+async function createMissing(path, items) {
+  const existing = new Set((await get(path)).map((item) => key(item.descripcion)))
+  let created = 0
+  for (const item of items) {
+    if (existing.has(key(item.descripcion))) continue
+    await post(path, item)
+    created++
+  }
+  return created
+}
 
-console.log(`Listo: ${nombresCategorias.length} categorías, ${productos.length} productos, 2 métodos de envío y 3 de pago.`)
+const createdShipping = await createMissing('/metodos-envio', [
+  { descripcion: 'Retiro en sucursal', costo: 0, requiereDireccion: false, tiempoEstimado: 'Disponible en el día' },
+  { descripcion: 'Envío a domicilio', costo: 2500, requiereDireccion: true, tiempoEstimado: '24 a 48 hs' },
+])
+const createdPayments = await createMissing('/metodos-pago', [
+  { descripcion: 'Efectivo' },
+  { descripcion: 'Transferencia bancaria' },
+])
+
+console.log(
+  `Listo. Nuevos: ${createdCategories} categorías, ${createdProducts} productos, ${createdShipping} métodos de envío, ${createdPayments} métodos de pago. Fotos subidas: ${uploadedPhotos}.`,
+)
