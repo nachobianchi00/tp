@@ -1,3 +1,4 @@
+import { v2 as cloudinary } from 'cloudinary'
 import { orm } from '../shared/db/orm.js'
 import {
   optionalBoolean,
@@ -85,6 +86,22 @@ export async function updateProducto(id: number, value: unknown) {
   if (categorias !== undefined) producto.categorias.set(categorias)
   await em.flush()
   return producto
+}
+
+export async function uploadProductImage(id: number, file: Buffer, mimeType: string) {
+  const product = await findProducto(id)
+  const imageData = `data:${mimeType};base64,${file.toString('base64')}`
+
+  const uploaded = await cloudinary.uploader.upload(imageData, {
+    resource_type: 'image',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+  }).catch(() => {
+    throw new AppError('No se pudo subir la foto', 502)
+  })
+
+  product.imagenUrl = uploaded.secure_url
+  await em.flush()
+  return product
 }
 
 // Qué pasaría si se borra: cuántos pedidos lo incluyen y si alguno está en curso.

@@ -12,6 +12,9 @@ export class Producto extends BaseEntity {
   @Property({ nullable: false })
   descripcion!: string
 
+  @Property({ type: 'string', length: 512, nullable: true })
+  imagenUrl?: string | null
+
   @Property({ nullable: false })
   precio!: number
 

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AuthContext } from './authContext';
 import { HttpError } from '../../service/http';
 import { authService } from '../../service/auth.service';
+import { useCart } from '../cartContext/useCart';
 import type { AuthIdentity, LoginCredentials } from '../../type/authType';
 
 class WrongAccountType extends Error {}
@@ -16,6 +17,7 @@ function errorMessage(error: unknown): string {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { clearCart } = useCart();
   const [identity, setIdentity] = useState<AuthIdentity | null>(null);
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -74,6 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function logout(): Promise<boolean> {
     return runOperation(async () => {
       await authService.logout();
+      // El carrito vive en memoria y sobrevive al logout. Se vacía acá (y no en cada pantalla)
+      // para que cualquier cierre de sesión, incluida la baja de cuenta, deje el carrito en cero.
+      clearCart();
       return null;
     });
   }

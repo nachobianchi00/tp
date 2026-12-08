@@ -33,3 +33,8 @@ export interface DeletionImpact {
 }
 
 export type ClientChanges = Partial<Omit<ClienteType, 'id'>>;
+
+export interface AccountOutletContext {
+  client: ClientProfile;
+  reload: () => Promise<void>;
+}

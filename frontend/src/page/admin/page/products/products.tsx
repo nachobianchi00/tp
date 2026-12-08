@@ -1,6 +1,6 @@
 import panel from '../../../myAccount/accountPanel.module.css';
 import { useEffect, useState } from 'react';
-import { createProduct, deleteProduct, getProducts, updateProduct } from '../../../../service/product.service';
+import { createProduct, deleteProduct, getProducts, updateProduct, uploadProductImage } from '../../../../service/product.service';
 import type { ProductType } from '../../../../type/productType';
 import { getCategories } from '../../../../service/category.service';
 import type { CategoryType } from '../../../../type/categoryType';
@@ -184,9 +184,18 @@ export default function AdminProducts() {
             categoryIds: selectedCategoryIds,
           };
 
-          const savedProduct = editingId === null
+          let savedProduct = editingId === null
             ? await createProduct(productInput)
             : await updateProduct(editingId, productInput);
+
+          let photoFailed = false;
+          if (photo) {
+            try {
+              savedProduct = await uploadProductImage(savedProduct.id, photo.file);
+            } catch {
+              photoFailed = true;
+            }
+          }
 
           const newProduct = {
             ...savedProduct,
@@ -203,6 +212,12 @@ export default function AdminProducts() {
                 product.id === editingId ? newProduct : product
               )
             );
+          }
+
+          if (photoFailed) {
+            setEditingId(savedProduct.id);
+            setError('El producto se guardó, pero la foto no. Volvé a guardar para reintentar.');
+            return;
           }
 
           resetForm();

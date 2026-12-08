@@ -9,6 +9,7 @@ clienteRouter.get('/:id', requireAdminOrSelf, findOne)
 clienteRouter.get('/:id/impacto', requireAdmin, impact)
 clienteRouter.post('/', add)
 clienteRouter.post('/:id/solicitar-baja', requireSelf, requestDeletion)
-clienteRouter.delete('/:id/solicitar-baja', requireSelf, cancelDeletionRequest)
+// El cliente se arrepiente, o el admin la rechaza (por ejemplo después de hablar con él).
+clienteRouter.delete('/:id/solicitar-baja', requireAdminOrSelf, cancelDeletionRequest)
 clienteRouter.put('/:id', requireAdminOrSelf, update)
 clienteRouter.delete('/:id', requireAdmin, remove)

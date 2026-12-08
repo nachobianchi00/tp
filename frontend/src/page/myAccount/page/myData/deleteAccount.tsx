@@ -29,10 +29,7 @@ export default function DeleteAccount() {
         return;
       }
       await reload(); // trae la fecha de la solicitud
-      navigate('/mi-cuenta/datos', {
-        replace: true,
-        state: { notice: 'Recibimos tu solicitud de eliminación de cuenta. La baja se realizará en las próximas 48 hs hábiles. Si te arrepentiste podés cancelar la solicitud apretando el botón "Eliminar cuenta" dentro de este panel.' },
-      });
+      navigate('/mi-cuenta/datos', { replace: true }); // ahí queda el aviso de solicitud pendiente con su botón para cancelarla
     } catch (cause) {
       console.error(cause);
       if (cause instanceof HttpError && cause.status === 401) setError('La contraseña es incorrecta.');

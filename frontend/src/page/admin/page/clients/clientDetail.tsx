@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { deleteClient, getClientDeletionImpact, getClientDetail } from '../../../../service/client.service';
+import { cancelAccountDeletion, deleteClient, getClientDeletionImpact, getClientDetail } from '../../../../service/client.service';
 import type { AdminClient } from '../../../../type/clientType';
 import styles from './clientDetail.module.css';
 
@@ -63,6 +63,24 @@ export default function AdminClientDetail() {
     }
   }
 
+  // El admin rechaza la solicitud (por ejemplo después de hablar con el cliente): la cuenta sigue como estaba
+  async function handleReject() {
+    if (!client) return;
+    const nombre = `${client.nombre} ${client.apellido}`;
+    if (!window.confirm(`¿Anular la solicitud de baja de ${nombre}? Su cuenta y sus pedidos se conservan.`)) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await cancelAccountDeletion(client.id);
+      setClient(await getClientDetail(client.id));
+    } catch (error) {
+      console.error(error);
+      setMessage('No se pudo anular la solicitud. Intentá de nuevo.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const pedidos = [...client.pedidos].sort((a, b) => b.id - a.id); // los más nuevos primero
 
   return (
@@ -76,7 +94,8 @@ export default function AdminClientDetail() {
       {client.bajaSolicitadaEn && (
         <p className={styles.solicitud} role="status">
           Este cliente pidió dar de baja su cuenta el {fecha(client.bajaSolicitadaEn)}.
-          Al confirmarla se eliminan sus datos y sus pedidos.
+          Al confirmarla se eliminan sus datos y sus pedidos. Antes de decidir podés comunicarte
+          con él por correo ({client.mail}) o teléfono ({client.telefono}); si se arrepiente, podés anular la solicitud.
         </p>
       )}
 
@@ -113,6 +132,11 @@ export default function AdminClientDetail() {
         <button type="button" disabled={busy} className={`${styles.boton} ${styles.peligro}`} onClick={handleDelete}>
           {busy ? 'Procesando…' : client.bajaSolicitadaEn ? 'Confirmar baja y eliminar' : 'Eliminar cliente'}
         </button>
+        {client.bajaSolicitadaEn && (
+          <button type="button" disabled={busy} className={styles.boton} onClick={handleReject}>
+            Anular solicitud
+          </button>
+        )}
       </div>
     </div>
   );

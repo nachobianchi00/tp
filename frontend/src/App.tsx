@@ -34,7 +34,6 @@ import Admins from './page/admin/page/admins/admins';
 import AdminClients from './page/admin/page/clients/clients';
 import AdminClientDetail from './page/admin/page/clients/clientDetail';
 
-
 // Layout de la tienda: Header + contenido + Footer. El admin NO pasa por acá.
 function ClientLayout() {
   return (
