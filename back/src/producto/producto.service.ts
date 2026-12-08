@@ -11,6 +11,7 @@ import {
 } from '../shared/service-errors.js'
 import { Categoria } from '../categoria/categoria.entity.js'
 import { Producto } from './producto.entity.js'
+import { calcularImpacto, liberarPedidos } from '../pedido/pedido-borrado.js'
 
 const em = orm.em
 const MAX_PRODUCT_PRICE = 99_999_999.99
@@ -86,8 +87,19 @@ export async function updateProducto(id: number, value: unknown) {
   return producto
 }
 
-export async function deleteProducto(id: number) {
-  const producto = await findProducto(id)
-  em.remove(producto)
-  await em.flush()
+// Qué pasaría si se borra: cuántos pedidos lo incluyen y si alguno está en curso.
+export async function impactoProducto(id: number) {
+  await findProducto(id)
+  return calcularImpacto(em, { detallePedido: { producto: id } })
+}
+
+// Con pedidos cancelados/entregados solo se borra si conPedidos es true (se borran los pedidos completos).
+export async function deleteProducto(id: number, conPedidos = false) {
+  await em.transactional(async transactionalEm => {
+    const producto = await transactionalEm.findOne(Producto, { id })
+    if (!producto) throw new AppError('Producto not found', 404)
+    await liberarPedidos(transactionalEm, { detallePedido: { producto: id } }, conPedidos)
+    transactionalEm.remove(producto)
+    await transactionalEm.flush()
+  })
 }

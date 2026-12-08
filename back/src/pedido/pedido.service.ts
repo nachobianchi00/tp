@@ -7,6 +7,7 @@ import { DetallePedido } from './detallePedido.entity.js'
 import { EstadoPedido, Pedido } from './pedido.entity.js'
 import { MetodoEnvio } from './metodoEnvio.entity.js'
 import { MetodoPago } from './metodoPago.entity.js'
+import { borrarPedidos, ESTADOS_BORRABLES } from './pedido-borrado.js'
 
 const em = orm.em
 const MAX_AMOUNT_IN_CENTS = 9_999_999_999
@@ -264,11 +265,11 @@ export async function deletePedido(id: number) {
       { lockMode: LockMode.PESSIMISTIC_WRITE },
     )
     if (!pedido) throw new AppError('Pedido not found', 404)
-    if (pedido.estado === EstadoPedido.CONFIRMADO) {
-      throw new AppError('Cancel the order before deleting it to restore the reserved stock', 409)
+    if (!ESTADOS_BORRABLES.includes(pedido.estado)) {
+      throw new AppError('Only cancelled or delivered orders can be deleted', 409)
     }
-    transactionalEm.remove(pedido)
-    await transactionalEm.flush()
+    // Se borran los renglones y el pago a mano: el ORM no lo hace si no están cargados.
+    await borrarPedidos(transactionalEm, [id])
   })
 }
 

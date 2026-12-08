@@ -31,6 +31,9 @@ import AdminPayMethods from './page/admin/page/payMethods/payMethods';
 import AdminDeliveryMethods from './page/admin/page/deliveryMethods/deliveryMethods';
 import AdminProducts from './page/admin/page/products/products';
 import Admins from './page/admin/page/admins/admins';
+import AdminClients from './page/admin/page/clients/clients';
+import AdminClientDetail from './page/admin/page/clients/clientDetail';
+
 
 // Layout de la tienda: Header + contenido + Footer. El admin NO pasa por acá.
 function ClientLayout() {
@@ -96,6 +99,8 @@ function App() {
                 <Route path="metodos-pago" element={<AdminPayMethods />} />
                 <Route path="metodos-envio" element={<AdminDeliveryMethods />} />
                 <Route path="productos" element={<AdminProducts />} />
+                <Route path="clientes" element={<AdminClients />} />
+                <Route path="clientes/:id" element={<AdminClientDetail />} />
                 <Route path="administradores" element={<Admins />} />
               </Route>
             </Route>

@@ -26,6 +26,10 @@ export class Cliente extends BaseEntity {
   @Property({ nullable: false, hidden: true })
   password!: string
 
+  // Fecha en que el cliente pidió dar de baja su cuenta; un admin debe confirmarlo. Null = sin solicitud.
+  @Property({ nullable: true })
+  bajaSolicitadaEn?: Date
+
   @OneToMany(() => Pedido, pedido => pedido.cliente ) // esta realcion apunta a pedido y en el objeto pedido podemos encontrar el cliente que hizo el pedido
   pedidos = new Collection<Pedido>(this)
 

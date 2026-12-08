@@ -1,10 +1,11 @@
 import { Request, Response } from 'express'
-import { parseRouteId } from '../shared/route-params.js'
+import { parseFlag, parseRouteId } from '../shared/route-params.js'
 import {
   createMetodoPago,
   deleteMetodoPago,
   findAllMetodosPago,
   findMetodoPago,
+  impactoMetodoPago,
   updateMetodoPago,
 } from './metodoPago.service.js'
 
@@ -27,9 +28,13 @@ async function update(req: Request, res: Response) {
   })
 }
 
+async function impact(req: Request, res: Response) {
+  res.json({ message: 'found deletion impact', data: await impactoMetodoPago(parseRouteId(req.params.id)) })
+}
+
 async function remove(req: Request, res: Response) {
-  await deleteMetodoPago(parseRouteId(req.params.id))
+  await deleteMetodoPago(parseRouteId(req.params.id), parseFlag(req.query.conPedidos))
   res.json({ message: 'metodo de pago deleted' })
 }
 
-export { findAll, findOne, add, update, remove }
+export { findAll, findOne, add, update, remove, impact }

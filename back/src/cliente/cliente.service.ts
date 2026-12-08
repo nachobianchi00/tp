@@ -3,6 +3,7 @@ import { AppError, requireAllowedFields, requirePositiveInteger, requireRecord, 
 import { hashPassword } from '../shared/password.js'
 import { Cliente } from './cliente.entity.js'
 import { Admin } from '../admin/admin.entity.js'
+import { calcularImpacto, liberarPedidos } from '../pedido/pedido-borrado.js'
 
 const em = orm.em
 
@@ -92,8 +93,49 @@ export async function updateCliente(id: number, value: unknown) {
   return cliente
 }
 
-export async function deleteCliente(id: number) {
-  const cliente = await findCliente(id)
-  em.remove(cliente)
+// Qué pasaría si se borra: cuántos pedidos tiene y si alguno está en curso.
+export async function impactoCliente(id: number) {
+  if (!await em.findOne(Cliente, { id })) throw new AppError('Cliente not found', 404)
+  return calcularImpacto(em, { cliente: id })
+}
+
+// Lo usa el admin. Con pedidos cancelados/entregados solo borra si conPedidos es true.
+export async function deleteCliente(id: number, conPedidos = false) {
+  await em.transactional(async transactionalEm => {
+    const cliente = await transactionalEm.findOne(Cliente, { id })
+    if (!cliente) throw new AppError('Cliente not found', 404)
+    await liberarPedidos(transactionalEm, { cliente: id }, conPedidos)
+    transactionalEm.remove(cliente)
+    await transactionalEm.flush()
+  })
+}
+
+// Lo usa el propio cliente para pedir la baja de su cuenta:
+//  - sin pedidos: se borra directo;
+//  - con pedidos en curso: 409;
+//  - con pedidos cancelados/entregados: queda solicitada y un admin la confirma.
+export async function solicitarBajaCliente(id: number) {
+  return em.transactional(async transactionalEm => {
+    const cliente = await transactionalEm.findOne(Cliente, { id })
+    if (!cliente) throw new AppError('Cliente not found', 404)
+    const impacto = await calcularImpacto(transactionalEm, { cliente: id })
+    if (!impacto.puedeBorrarse) {
+      throw new AppError('You have orders in progress; wait until they are delivered or cancel them first', 409)
+    }
+    if (impacto.pedidos === 0) {
+      transactionalEm.remove(cliente)
+      await transactionalEm.flush()
+      return { eliminado: true }
+    }
+    cliente.bajaSolicitadaEn ??= new Date()
+    await transactionalEm.flush()
+    return { eliminado: false }
+  })
+}
+
+export async function cancelarSolicitudBaja(id: number) {
+  const cliente = await em.findOne(Cliente, { id })
+  if (!cliente) throw new AppError('Cliente not found', 404)
+  cliente.bajaSolicitadaEn = undefined
   await em.flush()
 }

@@ -13,3 +13,10 @@ export function parseRouteId(value: string | string[]): number {
   return id
 }
 /*En Express, req.params.id siempre llega como string, y en los tipos más nuevos puede ser string | string[] (por eso el parámetro tiene ese tipo). La función se asegura de que, cuando la usás en una query, tengas un number confiable.*/
+
+// Lee un parámetro de query tipo ?conPedidos=true. Solo 'true' activa la opción.
+export function parseFlag(value: unknown): boolean {
+  if (value === undefined || value === 'false') return false
+  if (value === 'true') return true
+  throw new AppError('Query flag must be true or false', 400)
+}

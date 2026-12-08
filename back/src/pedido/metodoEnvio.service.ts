@@ -1,6 +1,7 @@
 import { orm } from '../shared/db/orm.js'
 import { optionalBoolean, optionalString, requireAllowedFields, requireNonNegativeAmount, requireRecord, requireString, AppError } from '../shared/service-errors.js'
 import { MetodoEnvio } from './metodoEnvio.entity.js'
+import { calcularImpacto, liberarPedidos } from './pedido-borrado.js'
 
 const em = orm.em
 
@@ -53,8 +54,19 @@ export async function updateMetodoEnvio(id: number, value: unknown) {
   return metodoEnvio
 }
 
-export async function deleteMetodoEnvio(id: number) {
-  const metodoEnvio = await findMetodoEnvio(id)
-  em.remove(metodoEnvio)
-  await em.flush()
+// Qué pasaría si se borra: cuántos pedidos tiene y si alguno está en curso.
+export async function impactoMetodoEnvio(id: number) {
+  await findMetodoEnvio(id)
+  return calcularImpacto(em, { metodoEnvio: id })
+}
+
+// Con pedidos cancelados/entregados solo se borra si conPedidos es true (se borran junto con él).
+export async function deleteMetodoEnvio(id: number, conPedidos = false) {
+  await em.transactional(async transactionalEm => {
+    const metodoEnvio = await transactionalEm.findOne(MetodoEnvio, { id })
+    if (!metodoEnvio) throw new AppError('Metodo de envio not found', 404)
+    await liberarPedidos(transactionalEm, { metodoEnvio: id }, conPedidos)
+    transactionalEm.remove(metodoEnvio)
+    await transactionalEm.flush()
+  })
 }

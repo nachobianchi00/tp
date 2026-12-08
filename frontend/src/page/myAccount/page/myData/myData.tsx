@@ -20,6 +20,11 @@ export default function MyData() {
     <>
       <h1 className={styles.titulo}>Mis datos</h1>
       {notice && <p className={styles.aviso} role="status">{notice}</p>}
+      {!notice && client.bajaSolicitadaEn && (
+        <p className={styles.aviso} role="status">
+          Tenés una solicitud de eliminación de cuenta pendiente (desde el {new Date(client.bajaSolicitadaEn).toLocaleDateString('es-AR')}). Si te arrepentiste podés cancelar la solicitud dentro de este panel apretando el botón "Eliminar cuenta".
+        </p>
+      )}
 
       <dl className={styles.datos}>
         {datos.map(([label, value]) => (

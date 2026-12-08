@@ -29,6 +29,17 @@ export const requireAdminOrSelf: RequestHandler = (req, res, next) => {
   next()
 }
 
+// Solo el propio cliente (un admin no entra por acá).
+export const requireSelf: RequestHandler = (req, res, next) => {
+  if (!req.session.userId || !req.session.tipo) {
+    return res.status(401).json({ message: 'not logged in' })
+  }
+  if (req.session.tipo !== 'cliente' || req.session.userId !== parseRouteId(req.params.id)) {
+    return res.status(403).json({ message: 'forbidden' })
+  }
+  next()
+}
+
 export function requireAdminOrPedidoOwner(idFromRequest: (req: Parameters<RequestHandler>[0]) => string | string[]): RequestHandler {
   return async (req, res, next) => {
     if (!req.session.userId || !req.session.tipo) {

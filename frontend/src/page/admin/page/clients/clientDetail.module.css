@@ -1,0 +1,182 @@
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.encabezado {
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.solicitud {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #8a6100;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.subtitulo {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--color-text-light);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vacio {
+  margin: 0;
+  color: var(--color-text-light);
+}
+
+/* ---------- Pedidos del cliente ---------- */
+.pedidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pedido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pedido:last-child {
+  border-bottom: none;
+}
+
+.pedidoLink {
+  min-width: 6rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pedidoLink:hover {
+  text-decoration: underline;
+}
+
+.fecha {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+}
+
+.total {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.estado {
+  padding: 0.15rem 0.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.pendiente {
+  background: #fff4d6;
+  color: #8a6100;
+}
+
+.confirmado {
+  background: #e0f0fa;
+  color: var(--color-primary);
+}
+
+.entregado {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+
+.cancelado {
+  background: #fbe4e4;
+  color: #9f2020;
+}
+
+/* ---------- Acciones: celular, botón a todo el ancho ---------- */
+.error {
+  color: #9f2020;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.boton {
+  flex: 1 1 100%;
+  min-height: 44px;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.peligro {
+  background: #fff;
+  border-color: #9f2020;
+  color: #9f2020;
+}
+
+@media (min-width: 768px) {
+  .title { font-size: 1.5rem; }
+  .card { padding: 1rem 1.25rem; }
+  .datos {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+  }
+  .boton { flex: 0 1 auto; min-height: 0; }
+}

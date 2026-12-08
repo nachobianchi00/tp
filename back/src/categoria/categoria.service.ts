@@ -1,6 +1,7 @@
 import { orm } from '../shared/db/orm.js'
 import { isRecord, AppError, requireAllowedFields, requirePositiveInteger, requireRecord, requireString } from '../shared/service-errors.js'
 import { Categoria } from './categoria.entity.js'
+import { Producto } from '../producto/producto.entity.js'
 
 const em = orm.em
 
@@ -71,8 +72,25 @@ export async function updateCategoria(id: number, value: unknown) {
   return categoria
 }
 
+// Una categoría solo se puede borrar si no tiene subcategorías ni productos asignados.
+export async function impactoCategoria(id: number) {
+  if (!await em.findOne(Categoria, { id })) throw new AppError('Categoria not found', 404)
+  const [subcategorias, productos] = await Promise.all([
+    em.count(Categoria, { categoriaPadre: id }),
+    em.count(Producto, { categorias: id }),
+  ])
+  return { subcategorias, productos, puedeBorrarse: subcategorias === 0 && productos === 0 }
+}
+
 export async function deleteCategoria(id: number) {
-  const categoria = await findCategoria(id)
+  const impacto = await impactoCategoria(id)
+  if (impacto.subcategorias > 0) {
+    throw new AppError('Category has subcategories; delete or move them first', 409)
+  }
+  if (impacto.productos > 0) {
+    throw new AppError('Category has products assigned; reassign them first', 409)
+  }
+  const categoria = await em.findOneOrFail(Categoria, { id })
   em.remove(categoria)
   await em.flush()
 }
