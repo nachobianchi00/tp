@@ -1,5 +1,6 @@
 import { http } from './http';
 import type { ProductType } from '../type/productType';
+import type { DeletionImpact } from '../type/deletionImpact';
 
 interface ProductInput {
   name: string;
@@ -51,6 +52,12 @@ export async function uploadProductImage(id: number, photo: File): Promise<Produ
   return data;
 }
 
-export async function deleteProduct(id: number): Promise<void> {
-  await http(`/productos/${id}`, { method: 'DELETE' });
+export async function getProductDeletionImpact(id: number): Promise<DeletionImpact> {
+  const { data } = await http<{ data: DeletionImpact }>(`/productos/${id}/impacto`);
+  return data;
+}
+
+// withOrders = true: el admin confirmó que se borren también sus pedidos (cancelados o entregados)
+export async function deleteProduct(id: number, withOrders = false): Promise<void> {
+  await http(`/productos/${id}${withOrders ? '?conPedidos=true' : ''}`, { method: 'DELETE' });
 }

@@ -1,6 +1,7 @@
 import panel from '../../../myAccount/accountPanel.module.css';
 import { useEffect, useState } from 'react';
-import { createProduct, deleteProduct, getProducts, updateProduct, uploadProductImage } from '../../../../service/product.service';
+import { createProduct, deleteProduct, getProductDeletionImpact, getProducts, updateProduct, uploadProductImage } from '../../../../service/product.service';
+import { decideDeletion } from '../../../../util/deletion';
 import type { ProductType } from '../../../../type/productType';
 import { getCategories } from '../../../../service/category.service';
 import type { CategoryType } from '../../../../type/categoryType';
@@ -115,13 +116,24 @@ export default function AdminProducts() {
 
       async function handleDelete(product: ProductType) {
         if (saving) return;
-        if (!window.confirm(`¿Eliminar el producto "${product.nombre}"?`)) return;
 
         setSaving(true);
         setError('');
 
         try {
-          await deleteProduct(product.id);
+          // Primero se pregunta al backend qué pasaría (pedidos asociados) y recién después se confirma.
+          const decision = decideDeletion(
+            `el producto "${product.nombre}"`,
+            await getProductDeletionImpact(product.id),
+            'Podés desactivarlo para que deje de ofrecerse.',
+          );
+          if (!decision.allowed) {
+            setError(decision.message);
+            return;
+          }
+          if (!window.confirm(decision.question)) return;
+
+          await deleteProduct(product.id, decision.withOrders);
 
           setProducts((previous) =>
             previous.filter((item) => item.id !== product.id)

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { decideDeletion } from '../../../../util/deletion';
 import type { FormEvent } from 'react';
 import {
   createDeliveryMethod,
   deleteDeliveryMethod,
+  getDeliveryMethodDeletionImpact,
   getDeliveryMethods,
   updateDeliveryMethod,
 } from '../../../../service/deliveryMethod.service';
@@ -94,16 +96,28 @@ export default function AdminDeliveryMethods() {
   }
 
   async function handleDelete(method: DeliveryMethod) {
-    if (saving || !window.confirm(`¿Eliminar la forma de envío "${method.descripcion}"?`)) return;
+    if (saving) return;
 
     setSaving(true);
     setError('');
     try {
-      await deleteDeliveryMethod(method.id);
+      // Primero se pregunta al backend qué pasaría (pedidos asociados) y recién después se confirma.
+      const decision = decideDeletion(
+        `la forma de envío "${method.descripcion}"`,
+        await getDeliveryMethodDeletionImpact(method.id),
+        'Podés desactivarla para que deje de ofrecerse.',
+      );
+      if (!decision.allowed) {
+        setError(decision.message);
+        return;
+      }
+      if (!window.confirm(decision.question)) return;
+
+      await deleteDeliveryMethod(method.id, decision.withOrders);
       setMethods((previous) => previous.filter((item) => item.id !== method.id));
       if (editingId === method.id) resetForm();
     } catch {
-      setError('No se pudo eliminar. Si ya se usó en algún pedido, desactivala en lugar de eliminarla.');
+      setError('No se pudo eliminar la forma de envío.');
     } finally {
       setSaving(false);
     }

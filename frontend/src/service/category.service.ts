@@ -1,5 +1,6 @@
 import { http } from './http';
 import type { CategoryType } from '../type/categoryType';
+import type { CategoryDeletionImpact } from '../type/deletionImpact';
 
 export async function getCategories(): Promise<CategoryType[]> {
   const response = await http<{ data: CategoryType[] }>('/categorias');
@@ -28,6 +29,11 @@ export async function updateCategory(
     body: JSON.stringify({ nombre: name, categoriaPadre: parentId }),
   });
 
+  return response.data;
+}
+
+export async function getCategoryDeletionImpact(id: number): Promise<CategoryDeletionImpact> {
+  const response = await http<{ data: CategoryDeletionImpact }>(`/categorias/${id}/impacto`);
   return response.data;
 }
 

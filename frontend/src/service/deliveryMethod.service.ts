@@ -1,5 +1,6 @@
 import { http } from './http';
 import type { DeliveryMethod } from '../type/deliveryMethod';
+import type { DeletionImpact } from '../type/deletionImpact';
 
 // Los datos que se mandan al back para crear o editar una forma de envío.
 export interface DeliveryMethodInput {
@@ -36,6 +37,12 @@ export async function updateDeliveryMethod(id: number, input: DeliveryMethodInpu
   return toDeliveryMethod(data);
 }
 
-export async function deleteDeliveryMethod(id: number): Promise<void> {
-  await http(`/metodos-envio/${id}`, { method: 'DELETE' });
+export async function getDeliveryMethodDeletionImpact(id: number): Promise<DeletionImpact> {
+  const { data } = await http<{ data: DeletionImpact }>(`/metodos-envio/${id}/impacto`);
+  return data;
+}
+
+// withOrders = true: el admin confirmó que se borren también sus pedidos (cancelados o entregados)
+export async function deleteDeliveryMethod(id: number, withOrders = false): Promise<void> {
+  await http(`/metodos-envio/${id}${withOrders ? '?conPedidos=true' : ''}`, { method: 'DELETE' });
 }

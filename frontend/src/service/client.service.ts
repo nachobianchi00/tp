@@ -1,6 +1,7 @@
 import { http } from './http';
 import { authService } from './auth.service';
-import type { AdminClient, ClientChanges, ClientProfile, DeletionImpact } from '../type/clientType';
+import type { AdminClient, ClientChanges, ClientProfile } from '../type/clientType';
+import type { DeletionImpact } from '../type/deletionImpact';
 
 export async function getClient(id: number): Promise<ClientProfile> {
   const { data } = await http<{ data: ClientProfile }>(`/clientes/${id}`);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { cancelAccountDeletion, deleteClient, getClientDeletionImpact, getClientDetail } from '../../../../service/client.service';
 import type { AdminClient } from '../../../../type/clientType';
+import { decideDeletion } from '../../../../util/deletion';
 import styles from './clientDetail.module.css';
 
 function fecha(iso: string) {
@@ -35,25 +36,14 @@ export default function AdminClientDetail() {
     setMessage('');
     try {
       // Se pregunta al backend en este momento: es quien sabe qué pedidos hay y en qué estado.
-      const impacto = await getClientDeletionImpact(client.id);
-
-      if (!impacto.puedeBorrarse) {
-        const ids = impacto.bloqueantes.map((n) => `#${n}`).join(', ');
-        setMessage(
-          impacto.bloqueantes.length === 1
-            ? `No se puede eliminar a ${nombre}: tiene un pedido en curso (${ids}). Primero hay que entregarlo o cancelarlo.`
-            : `No se puede eliminar a ${nombre}: tiene ${impacto.bloqueantes.length} pedidos en curso (${ids}). Primero hay que entregarlos o cancelarlos.`,
-        );
+      const decision = decideDeletion(`a ${nombre}`, await getClientDeletionImpact(client.id));
+      if (!decision.allowed) {
+        setMessage(decision.message);
         return;
       }
+      if (!window.confirm(decision.question)) return;
 
-      const pregunta = impacto.pedidos === 0
-        ? `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`
-        : `Se va a eliminar a ${nombre} junto con ${impacto.pedidos === 1 ? 'su pedido' : `sus ${impacto.pedidos} pedidos`} ` +
-          '(cancelados o entregados). Esta acción no se puede deshacer. ¿Confirmás?';
-      if (!window.confirm(pregunta)) return;
-
-      await deleteClient(client.id, impacto.pedidos > 0);
+      await deleteClient(client.id, decision.withOrders);
       navigate(volver, { replace: true, state: { notice: `Se eliminó a ${nombre}.` } });
     } catch (error) {
       console.error(error);

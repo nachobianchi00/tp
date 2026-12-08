@@ -1,6 +1,7 @@
 import panel from '../../../myAccount/accountPanel.module.css';
 import { useEffect, useState } from 'react';
-import {createPayMethod, deletePayMethod, getPayMethods, updatePayMethod } from '../../../../service/payMethod.service';
+import { createPayMethod, deletePayMethod, getPayMethodDeletionImpact, getPayMethods, updatePayMethod } from '../../../../service/payMethod.service';
+import { decideDeletion } from '../../../../util/deletion';
 import type { PayMethod } from '../../../../type/payMethod';
 import type { SubmitEvent } from 'react';
 import styles from './payMethods.module.css';
@@ -68,14 +69,25 @@ export default function AdminPayMethods() {
 
   async function handleDelete(method: PayMethod) {
     if (saving) return;
-    if (!window.confirm(`¿Eliminar el método de pago "${method.descripcion}"?`)) return;
 
     setSaving(true);
     setError('');
 
     try {
-      await deletePayMethod(method.id);
-      
+      // Primero se pregunta al backend qué pasaría (pedidos asociados) y recién después se confirma.
+      const decision = decideDeletion(
+        `el método de pago "${method.descripcion}"`,
+        await getPayMethodDeletionImpact(method.id),
+        'Podés desactivarlo para que deje de ofrecerse.',
+      );
+      if (!decision.allowed) {
+        setError(decision.message);
+        return;
+      }
+      if (!window.confirm(decision.question)) return;
+
+      await deletePayMethod(method.id, decision.withOrders);
+
       setPayMethods((previous) =>
         previous.filter((item) => item.id !== method.id)
       );

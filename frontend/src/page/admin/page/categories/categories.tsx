@@ -1,6 +1,8 @@
 import panel from '../../../myAccount/accountPanel.module.css';
 import { useEffect, useState } from 'react';
-import { getCategories, createCategory, updateCategory, deleteCategory, } from '../../../../service/category.service';import type { CategoryType } from '../../../../type/categoryType';
+import { getCategories, createCategory, updateCategory, deleteCategory, getCategoryDeletionImpact } from '../../../../service/category.service';
+import type { CategoryType } from '../../../../type/categoryType';
+import { decideCategoryDeletion } from '../../../../util/deletion';
 import type { SubmitEvent } from 'react';
 import styles from './categories.module.css';
 
@@ -69,12 +71,22 @@ export default function AdminCategories() {
 
   async function handleDelete(category: CategoryType) {
     if (saving) return;
-    if (!window.confirm(`¿Eliminar la categoría "${category.nombre}"?`)) return;
 
     setSaving(true);
     setError('');
 
     try {
+      // Primero se pregunta al backend si la categoría tiene subcategorías o productos.
+      const decision = decideCategoryDeletion(
+        `la categoría "${category.nombre}"`,
+        await getCategoryDeletionImpact(category.id),
+      );
+      if (!decision.allowed) {
+        setError(decision.message);
+        return;
+      }
+      if (!window.confirm(decision.question)) return;
+
       await deleteCategory(category.id);
       setCategories((previous) =>
         previous.filter((item) => item.id !== category.id)

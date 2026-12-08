@@ -25,13 +25,6 @@ export interface ClientOrderSummary {
 // Cliente tal como lo ve el admin: sus datos + sus pedidos
 export type AdminClient = ClientProfile & { pedidos: ClientOrderSummary[] };
 
-// Respuesta de GET /clientes/:id/impacto: qué pasaría si se elimina
-export interface DeletionImpact {
-  pedidos: number; // cuántos pedidos tiene
-  bloqueantes: number[]; // ids de los que están en curso (pendiente o confirmado)
-  puedeBorrarse: boolean;
-}
-
 export type ClientChanges = Partial<Omit<ClienteType, 'id'>>;
 
 export interface AccountOutletContext {
