@@ -1,117 +1,180 @@
 .title {
   margin: 0 0 1rem;
   font-size: 1.3rem;
-  color: var(--color-text);
 }
 
-.form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--color-border);
+.empty {
+  color: var(--color-text-light);
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: #9f2020;
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
   border-radius: 8px;
-  background: #fbfbfb;
+  background: #e6f4ea;
+  color: #1e6b34;
 }
 
-.form h2 {
-  margin: 0;
-  font-size: 1.1rem;
+/* ---------- Barra superior: buscador a la izquierda, "Agregar" a la derecha ---------- */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
-.form>div {
-  display: grid;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.form label,
-.form legend {
+.campo {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--color-text-light);
 }
 
-.form input:not([type='checkbox']),
-.form textarea,
-.form select {
+.campo input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fff;
+  color: var(--color-text);
   font: inherit;
+  font-weight: 400;
 }
 
-.form textarea {
-  resize: vertical;
+.campo input:focus {
+  outline: none;
+  border-color: var(--color-primary);
 }
 
-.form fieldset {
-  min-width: 0;
-  margin: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
+.limpiar {
+  padding: 0.5rem 0.25rem;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
-.form button {
+.agregar {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.2rem;
   border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.list {
+.agregar:hover {
+  opacity: 0.9;
+}
+
+/* ---------- Lista: celular, tarjeta con áreas ---------- */
+.lista {
   list-style: none;
-  margin: 0 0 1.5rem;
+  margin: 0;
   padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "imagen nombre acciones"
+    "imagen precio acciones"
+    "estados estados estados";
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.9rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: #fff;
-  overflow: hidden;
 }
 
-/* Celular y escritorio: info a la izquierda, botones a la derecha */
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--color-border);
-  overflow-wrap: anywhere;
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
-.productSummary {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.thumbnail {
+.imagen {
+  grid-area: imagen;
   display: block;
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--color-border);
 }
 
-.productInfo {
-  display: grid;
-  gap: 0.25rem;
+.nombre {
+  grid-area: nombre;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.productInfo span {
+.dato {
   font-size: 0.85rem;
   color: var(--color-text-light);
 }
 
-.actions {
+.precio {
+  grid-area: precio;
+  font-weight: 600;
+}
+
+.estados {
+  grid-area: estados;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Etiqueta de stock: rojo = sin stock, verde = hay stock */
+.stock,
+.inactivo {
+  padding: 0.15rem 0.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.sinStock {
+  background: #fbe4e4;
+  color: #9f2020;
+}
+
+.conStock {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+
+.inactivo {
+  background: #eceff1;
+  color: #5f6b73;
+}
+
+.acciones {
+  grid-area: acciones;
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -156,81 +219,72 @@
   cursor: wait;
 }
 
-/* Celular: botones del formulario a todo el ancho */
-.form>.formActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-self: end;
-  gap: 0.5rem;
-}
-
-.formActions button {
-  flex: 1 1 100%;
-  width: auto;
-}
-
-.photoZone {
-  position: relative;
+/* ---------- Paginación ---------- */
+.paginacion {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 80px;
-  box-sizing: border-box;
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--color-primary);
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+}
+
+.paginacion button {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-primary);
   border-radius: 8px;
+  background: var(--color-secondary);
   color: var(--color-primary);
-  background: #fff;
-}
-
-.photoZone:focus-within {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.photoZone .photoInput {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  opacity: 0;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.photoText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.paginacion button:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-.removePhoto {
-  position: relative;
-  z-index: 1;   /* deja la cruz por encima del selector transparente */
-  margin-left: auto;
-  flex-shrink: 0;
+.paginacion button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-@media (min-width: 641px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
+/* MD — tablet (≥ 768px): buscador y botón en la misma fila */
 @media (min-width: 768px) {
-  .title { font-size: 1.5rem; }
-
-  .form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 1.25rem;
+  .title {
+    font-size: 1.5rem;
   }
 
-  .form>h2,
-  .form>fieldset,
-  .form>p {
-    grid-column: 1 / -1;
+  .campo {
+    flex: 0 1 auto;
   }
 
-  .formActions button { flex: 0 1 auto; }
+  .campo input {
+    width: auto;
+    min-width: 20rem;
+    min-height: 0;
+  }
 
-  .row { padding: 0.9rem 1rem; gap: 1rem; }
+  .agregar {
+    flex: 0 0 auto;
+    margin-left: auto;
+    /* empuja el botón al borde derecho */
+    min-height: 0;
+  }
+}
+
+/* LG — escritorio (≥ 1024px): una sola fila por producto */
+@media (min-width: 1024px) {
+  .fila {
+    grid-template-columns: 52px minmax(0, 1.6fr) 6rem 11rem auto;
+    grid-template-areas: "imagen nombre precio estados acciones";
+    gap: 1rem;
+  }
+
+  .precio {
+    text-align: right;
+  }
 }

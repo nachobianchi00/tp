@@ -1,0 +1,208 @@
+.volver {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+}
+
+.texto {
+  margin: 0 0 1rem;
+  color: var(--color-text-light);
+}
+
+.error {
+  margin: 0;
+  color: #9f2020;
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #8a6100;
+}
+
+/* ---------- Formulario: celular, una columna ---------- */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.form > div {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.form input:not([type='file']),
+.form textarea,
+.form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible,
+.form select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+/* ---------- Imagen ---------- */
+.photoZone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 80px;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-primary);
+  background: #fff;
+}
+
+.photoZone:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.photoZone .photoInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.thumbnail {
+  display: block;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.photoText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removePhoto {
+  position: relative;
+  z-index: 1; /* deja la cruz por encima del selector transparente */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #9f2020;
+  cursor: pointer;
+}
+
+.removePhoto svg {
+  width: 20px;
+  height: 20px;
+}
+
+.removePhoto:hover:not(:disabled),
+.removePhoto:focus-visible {
+  background: #fbe4e4;
+}
+
+/* ---------- Botones: celular, uno debajo del otro ---------- */
+.form > .botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.guardar,
+.cancelar {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.4rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.guardar {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.cancelar {
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.guardar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* MD — tablet (≥ 768px): dos columnas */
+@media (min-width: 768px) {
+  .title { font-size: 1.5rem; }
+
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1.25rem;
+  }
+
+  .form > .completo { grid-column: 1 / -1; }
+
+  .guardar,
+  .cancelar { flex: 0 1 auto; }
+}

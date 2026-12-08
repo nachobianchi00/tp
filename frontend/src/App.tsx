@@ -27,10 +27,15 @@ import Admin from './page/admin/admin';
 import Orders from './page/admin/page/orders/orders';
 import OrderDetail from './page/admin/page/orders/orderDetail';
 import AdminCategories from './page/admin/page/categories/categories';
+import AdminCategoryForm from './page/admin/page/categories/categoryForm';
 import AdminPayMethods from './page/admin/page/payMethods/payMethods';
+import AdminPayMethodForm from './page/admin/page/payMethods/payMethodForm';
 import AdminDeliveryMethods from './page/admin/page/deliveryMethods/deliveryMethods';
+import AdminDeliveryMethodForm from './page/admin/page/deliveryMethods/deliveryMethodForm';
 import AdminProducts from './page/admin/page/products/products';
+import AdminProductForm from './page/admin/page/products/productForm';
 import Admins from './page/admin/page/admins/admins';
+import AdminForm from './page/admin/page/admins/adminForm';
 import AdminClients from './page/admin/page/clients/clients';
 import AdminClientDetail from './page/admin/page/clients/clientDetail';
 
@@ -95,12 +100,22 @@ function App() {
                 <Route path="pedidos" element={<Orders />} />
                 <Route path="pedidos/:id" element={<OrderDetail />} />
                 <Route path="categorias" element={<AdminCategories />} />
+                <Route path="categorias/nueva" element={<AdminCategoryForm key="nueva" />} />
+                <Route path="categorias/:id" element={<AdminCategoryForm key="editar" />} />
                 <Route path="metodos-pago" element={<AdminPayMethods />} />
+                <Route path="metodos-pago/nuevo" element={<AdminPayMethodForm key="nuevo" />} />
+                <Route path="metodos-pago/:id" element={<AdminPayMethodForm key="editar" />} />
                 <Route path="metodos-envio" element={<AdminDeliveryMethods />} />
+                <Route path="metodos-envio/nuevo" element={<AdminDeliveryMethodForm key="nuevo" />} />
+                <Route path="metodos-envio/:id" element={<AdminDeliveryMethodForm key="editar" />} />
                 <Route path="productos" element={<AdminProducts />} />
+                <Route path="productos/nuevo" element={<AdminProductForm key="nuevo" />} />
+                <Route path="productos/:id" element={<AdminProductForm key="editar" />} />
                 <Route path="clientes" element={<AdminClients />} />
                 <Route path="clientes/:id" element={<AdminClientDetail />} />
                 <Route path="administradores" element={<Admins />} />
+                <Route path="administradores/nuevo" element={<AdminForm key="nuevo" />} />
+                <Route path="administradores/:id" element={<AdminForm key="editar" />} />
               </Route>
             </Route>
           </Route>

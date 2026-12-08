@@ -27,6 +27,11 @@ export async function getProducts(): Promise<ProductType[]> {
   return data;
 }
 
+export async function getProduct(id: number): Promise<ProductType> {
+  const { data } = await http<{ data: ProductType }>(`/productos/${id}`);
+  return data;
+}
+
 export async function createProduct(product: ProductInput): Promise<ProductType> {
   const { data } = await http<{ data: ProductType }>('/productos', {
     method: 'POST',

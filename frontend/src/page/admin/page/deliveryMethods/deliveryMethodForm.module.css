@@ -1,0 +1,150 @@
+.volver {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+}
+
+.texto {
+  margin: 0 0 1rem;
+  color: var(--color-text-light);
+}
+
+.error {
+  margin: 0;
+  color: #9f2020;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Formulario: celular, una columna ---------- */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.form>div {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.form input,
+.form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.form input:focus-visible,
+.form select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ayuda {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+}
+
+.form>.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+}
+
+.form>.check input {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ---------- Botones: celular, uno debajo del otro ---------- */
+.form>.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.guardar,
+.cancelar {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.4rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.guardar {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.cancelar {
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.guardar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* MD — tablet (≥ 768px): dos columnas */
+@media (min-width: 768px) {
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    padding: 1.25rem;
+  }
+
+  .form>.check,
+  .form>.error,
+  .form>.botones {
+    grid-column: 1 / -1;
+  }
+
+  .guardar,
+  .cancelar {
+    flex: 0 1 auto;
+  }
+}

@@ -1,546 +1,198 @@
-import panel from '../../../myAccount/accountPanel.module.css';
 import { useEffect, useState } from 'react';
-import { createProduct, deleteProduct, getProductDeletionImpact, getProducts, updateProduct, uploadProductImage } from '../../../../service/product.service';
-import { decideDeletion } from '../../../../util/deletion';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { deleteProduct, getProductDeletionImpact, getProducts } from '../../../../service/product.service';
 import type { ProductType } from '../../../../type/productType';
-import { getCategories } from '../../../../service/category.service';
-import type { CategoryType } from '../../../../type/categoryType';
-import type { SubmitEvent } from 'react';
-import styles from './products.module.css';
+import { decideDeletion } from '../../../../util/deletion';
+import { normalize } from '../../../../util/normalize';
 import { productImage } from '../../../../util/productImage';
+import { hayStock, textoStock } from '../../../../util/stock';
+import styles from './products.module.css';
+
+const POR_PAGINA = 15;
 
 export default function AdminProducts() {
-  const [products, setProducts] = useState<ProductType[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [categories, setCategories] = useState<CategoryType[]>([]);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [stock, setStock] = useState('');
-  const [active, setActive] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null);
-  const [photoError, setPhotoError] = useState('');
+  const [products, setProducts] = useState<ProductType[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
-  /* 
-    'file' guarda el archivo elegido, 
-    'previewUrl' es una dirección temporal que el navegador usa para mostrarlo,
-    el efecto libera esa dirección cuando el componente se desmonta o cambia la foto.
-  */
-  useEffect(() => {
-    if (!photo) return;
-    return () => URL.revokeObjectURL(photo.previewUrl);
-  }, [photo]);
+  // El buscador vive en la URL (?q=leche): al volver de la edición se conserva.
+  const buscado = searchParams.get('q') ?? '';
+  const paginaPedida = Number(searchParams.get('pagina')) || 1;
+  const search = searchParams.toString();
 
   useEffect(() => {
-    Promise.all([getProducts(), getCategories()])
-      .then(([productList, categoryList]) => {
-        setProducts(productList);
-        setCategories(categoryList);
-      })
-      .catch(() => setError('No se pudieron cargar los productos y las categorías.'))
-      .finally(() => setLoading(false));
+    getProducts().then(setProducts).catch(() => setLoadError(true));
   }, []);
 
-  function handleCategoryChange(position: number, value: string) {
-    if (position === 0) {
-      setSelectedCategoryIds(value === '' ? [] : [Number(value)]);
-      return;
-    }
-
-    setSelectedCategoryIds((previous) => {
-      const firstId = previous[0];
-      if (firstId === undefined) return [];
-
-      return value === ''
-        ? [firstId]
-        : [firstId, Number(value)];
-    });
+  function setBuscado(valor: string) {
+    const nuevos = new URLSearchParams(searchParams);
+    if (valor) nuevos.set('q', valor);
+    else nuevos.delete('q');
+    nuevos.delete('pagina'); // una búsqueda nueva empieza en la primera página
+    setSearchParams(nuevos, { replace: true }); // tipear no llena el historial
   }
 
-      function selectPhoto(file?: File) {
-        if (!file || saving) return;
+  function setPagina(numero: number) {
+    const nuevos = new URLSearchParams(searchParams);
+    if (numero > 1) nuevos.set('pagina', String(numero));
+    else nuevos.delete('pagina');
+    setSearchParams(nuevos, { replace: true });
+  }
 
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (!allowedTypes.includes(file.type)) {
-          setPhotoError('Elegí una imagen JPG, PNG o WebP.');
-          return;
-        }
+  async function handleDelete(product: ProductType) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
 
-        setPhotoError('');
-        setPhoto({ file, previewUrl: URL.createObjectURL(file) });
+    try {
+      // Primero se pregunta al backend qué pasaría (pedidos asociados) y recién después se confirma.
+      const decision = decideDeletion(
+        `el producto "${product.nombre}"`,
+        await getProductDeletionImpact(product.id),
+        'Podés desactivarlo para que deje de ofrecerse.',
+      );
+      if (!decision.allowed) {
+        setMessage(decision.message);
+        return;
       }
+      if (!window.confirm(decision.question)) return;
 
-      function clearPhoto() {
-        setPhoto(null);
-        setPhotoError('');
-      }
+      await deleteProduct(product.id, decision.withOrders);
+      setProducts((previous) => previous?.filter((item) => item.id !== product.id) ?? null);
+    } catch {
+      setMessage('No se pudo eliminar el producto.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
-      function handleEdit(product: ProductType) {
-        setPhoto(null);
-        setEditingId(product.id);
-        setName(product.nombre);
-        setDescription(product.descripcion);
-        setPrice(String(product.precio));
-        setStock(String(product.cantidad));
-        setActive(product.estado);
-        const categoryIds = product.categorias.map((category) => category.id);
+  // "leche entera" encuentra "Leche Entera 1L" (sin importar mayúsculas, tildes ni orden).
+  const palabras = normalize(buscado).split(' ').filter(Boolean);
+  const visibles = products?.filter((p) => {
+    const texto = normalize(`${p.nombre} ${p.categorias.map((c) => c.nombre).join(' ')}`);
+    return palabras.every((palabra) => texto.includes(palabra));
+  });
 
-        const parent = categories.find((category) =>
-          categoryIds.includes(category.id) && !category.categoriaPadre
-        );
-
-        setSelectedCategoryIds(
-          parent
-            ? [parent.id, ...categoryIds.filter((id) => id !== parent.id)]
-            : categoryIds
-        );
-
-        setError('');
-      }
-
-      function resetForm() {
-        setPhoto(null);
-        setEditingId(null);
-        setError('');
-        setName('');
-        setDescription('');
-        setPrice('');
-        setStock('');
-        setActive(true);
-        setSelectedCategoryIds([]);
-      }
-
-      async function handleDelete(product: ProductType) {
-        if (saving) return;
-
-        setSaving(true);
-        setError('');
-
-        try {
-          // Primero se pregunta al backend qué pasaría (pedidos asociados) y recién después se confirma.
-          const decision = decideDeletion(
-            `el producto "${product.nombre}"`,
-            await getProductDeletionImpact(product.id),
-            'Podés desactivarlo para que deje de ofrecerse.',
-          );
-          if (!decision.allowed) {
-            setError(decision.message);
-            return;
-          }
-          if (!window.confirm(decision.question)) return;
-
-          await deleteProduct(product.id, decision.withOrders);
-
-          setProducts((previous) =>
-            previous.filter((item) => item.id !== product.id)
-          );
-
-          if (editingId === product.id) resetForm();
-        } catch {
-          setError('No se pudo eliminar el producto.');
-        } finally {
-          setSaving(false);
-        }
-      }
-
-      async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-        if (loading || saving) return;
-
-        setError('');
-
-        if (selectedCategoryIds.length === 0 || selectedCategoryIds.length > 2) {
-          setError('Seleccioná una o dos categorías.');
-          return;
-        }
-
-        const parent = categories.find((category) =>
-          category.id === selectedCategoryIds[0] && !category.categoriaPadre
-        );
-
-        if (!parent) {
-          setError('Seleccioná una categoría principal.');
-          return;
-        }
-
-        if (selectedCategoryIds.length === 2) {
-          const child = categories.find((category) =>
-            category.id === selectedCategoryIds[1] &&
-            category.categoriaPadre === parent.id
-          );
-
-          if (!child) {
-            setError('La subcategoría debe pertenecer a la categoría seleccionada.');
-            return;
-          }
-        }
-
-        if (name.trim() === '' || description.trim() === '') {
-          setError('Completá el nombre y la descripción.');
-          return;
-        }
-
-        setSaving(true);
-
-        try {
-          const productInput = {
-            name: name.trim(),
-            description: description.trim(),
-            price: Number(price),
-            stock: Number(stock),
-            active,
-            categoryIds: selectedCategoryIds,
-          };
-
-          let savedProduct = editingId === null
-            ? await createProduct(productInput)
-            : await updateProduct(editingId, productInput);
-
-          let photoFailed = false;
-          if (photo) {
-            try {
-              savedProduct = await uploadProductImage(savedProduct.id, photo.file);
-            } catch {
-              photoFailed = true;
-            }
-          }
-
-          const newProduct = {
-            ...savedProduct,
-            categorias: categories.filter((category) =>
-              selectedCategoryIds.includes(category.id)
-            ),
-          };
-
-          if (editingId === null) {
-            setProducts((previous) => [...previous, newProduct]);
-          } else {
-            setProducts((previous) =>
-              previous.map((product) =>
-                product.id === editingId ? newProduct : product
-              )
-            );
-          }
-
-          if (photoFailed) {
-            setEditingId(savedProduct.id);
-            setError('El producto se guardó, pero la foto no. Volvé a guardar para reintentar.');
-            return;
-          }
-
-          resetForm();
-
-        } catch {
-          setError('No se pudo guardar el producto.');
-        } finally {
-          setSaving(false);
-        }
-      }
-
-
-
+  // Se muestran de a 15; si la página pedida ya no existe (por ejemplo tras eliminar), se usa la última.
+  const totalPaginas = Math.max(1, Math.ceil((visibles?.length ?? 0) / POR_PAGINA));
+  const pagina = Math.min(Math.max(1, paginaPedida), totalPaginas);
+  const deLaPagina = visibles?.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
 
   return (
-    <>
+    <div>
       <h1 className={styles.title}>Productos</h1>
-      <p className={panel.texto}>
-        Administrá los productos y sus categorías.
-      </p>
 
-
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <h2>{editingId === null ? 'Nuevo producto' : 'Editar producto'}</h2>
-
-        <div>
-          <label htmlFor="product-name">Nombre</label>
+      <div className={styles.barra}>
+        <label className={styles.campo}>
+          Buscar producto
           <input
-            id="product-name"
-            type="text"
-            required
-            maxLength={255}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            type="search"
+            placeholder="Nombre o categoría"
+            value={buscado}
+            onChange={(e) => setBuscado(e.target.value)}
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="product-state">Estado</label>
-          <select
-            id="product-state"
-            value={active ? 'active' : 'inactive'}
-            onChange={(event) => setActive(event.target.value === 'active')}
-          >
-            <option value="active">Activo</option>
-            <option value="inactive">Inactivo</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="product-price">Precio</label>
-          <input
-            id="product-price"
-            type="number"
-            required
-            min="0"
-            step="0.01"
-            value={price}
-            onChange={(event) => setPrice(event.target.value)}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="product-stock">Stock</label>
-          <input
-            id="product-stock"
-            type="number"
-            required
-            min="0"
-            step="1"
-            value={stock}
-            onChange={(event) => setStock(event.target.value)}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="product-category">Categoría</label>
-          <select
-            id="product-category"
-            required
-            disabled={saving}
-            value={selectedCategoryIds[0] ?? ''}
-            onChange={(event) => handleCategoryChange(0, event.target.value)}
-          >
-            <option value="">Seleccioná una categoría</option>
-
-            {categories.filter((category) => !category.categoriaPadre).map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="product-second-category">Subcategoría</label>
-          <select
-            id="product-second-category"
-            disabled={saving || selectedCategoryIds.length === 0}
-            value={selectedCategoryIds[1] ?? ''}
-            onChange={(event) => handleCategoryChange(1, event.target.value)}
-          >
-            <option value="">Sin subcategoría</option>
-
-            {categories
-              .filter((category) =>
-                selectedCategoryIds.length > 0 &&
-                category.categoriaPadre === selectedCategoryIds[0]
-              )
-              .map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.nombre}
-                </option>
-              ))}
-          </select>
-        </div>
-        
-         <div>
-          <label htmlFor="product-description">Descripción</label>
-          <textarea
-            id="product-description"
-            required
-            maxLength={255}
-            rows={3}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </div>
-        
-        <div>
-          <label htmlFor="product-photo">Imagen</label>
-
-          <div
-            className={styles.photoZone}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              selectPhoto(event.dataTransfer.files[0]);
-            }}
-          >
-            <input
-              id="product-photo"
-              className={styles.photoInput}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              aria-label={photo ? 'Cambiar foto' : 'Elegir foto'}
-              disabled={saving}
-              onChange={(event) => {
-                selectPhoto(event.currentTarget.files?.[0]);
-                event.currentTarget.value = '';
-              }}
-            />
-
-            {photo ? (
-              <img
-                className={styles.thumbnail}
-                src={photo.previewUrl}
-                alt="Vista previa"
-                width={52}
-                height={52}
-              />
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
-              </svg>
-            )}
-
-            <span className={styles.photoText}>
-              {photo ? photo.file.name : 'Elegí o arrastrá una imagen'}
-            </span>
-
-            {photo && (
-              <button
-                type="button"
-                className={`${styles.iconButton} ${styles.deleteButton} ${styles.removePhoto}`}
-                aria-label="Quitar foto"
-                title="Quitar foto"
-                disabled={saving}
-                onClick={clearPhoto}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {photoError && <p className={panel.error} role="alert">{photoError}</p>}
-        </div>
-
-        {!loading && !error && categories.length === 0 && (
-          <p className={panel.texto}>
-            Primero creá una categoría para poder agregar productos.
-          </p>
+        {buscado && (
+          <button type="button" className={styles.limpiar} onClick={() => setBuscado('')}>
+            Limpiar búsqueda
+          </button>
         )}
 
-        <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={panel.boton}
-              disabled={loading || saving || selectedCategoryIds.length === 0}
-            >
-              {saving ? 'Guardando…' : 'Guardar producto'}
-            </button>
+        <Link to="/admin/productos/nuevo" state={{ search }} className={styles.agregar}>
+          Agregar producto
+        </Link>
+      </div>
 
-          {editingId !== null && (
-            <button
-              type="button"
-              className={`${panel.boton} ${panel.secundario}`}
-              disabled={saving}
-              onClick={resetForm}
-            >
-              Cancelar edición
-            </button>
-          )}
-        </div>
-      </form>
-
-
-      {loading && <p className={panel.texto}>Cargando productos…</p>}
-
-      {error && (
-        <p className={panel.error} role="alert">{error}</p>
+      {notice && <p className={styles.aviso} role="status">{notice}</p>}
+      {message && <p className={styles.error} role="alert">{message}</p>}
+      {loadError && <p className={styles.error}>No pudimos cargar los productos.</p>}
+      {!loadError && !products && <p className={styles.empty}>Cargando…</p>}
+      {products && products.length === 0 && <p className={styles.empty}>Todavía no hay productos.</p>}
+      {products && products.length > 0 && visibles?.length === 0 && (
+        <p className={styles.empty}>No hay productos para mostrar.</p>
       )}
 
-      {!loading && !error && products.length === 0 && (
-        <p className={panel.texto}>Todavía no hay productos.</p>
-      )}
-
-      <ul className={styles.list}>
-        {products.map((product) => (
-          <li key={product.id} className={styles.row}>
-            <div className={styles.productSummary}>
+      {deLaPagina && deLaPagina.length > 0 && (
+        <ul className={styles.lista}>
+          {deLaPagina.map((product) => (
+            <li key={product.id} className={styles.fila}>
               <img
-                className={styles.thumbnail}
+                className={styles.imagen}
                 src={productImage(product.nombre, product.imagenUrl)}
                 alt=""
                 width={52}
                 height={52}
               />
 
-              <div className={styles.productInfo}>
-
-              <strong>{product.nombre}</strong>
-
-              <span>
-                Precio: ${Number(product.precio).toFixed(2)}
-                {' — '}Stock: {product.cantidad}
-              </span>
-
-              <span>
-                Categorías: {product.categorias
-                  .map((category) => category.nombre)
-                  .join(', ') || 'Sin categoría'}
-              </span>
-            
+              <div className={styles.nombre}>
+                <strong>{product.nombre}</strong>
+                <span className={styles.dato}>
+                  {product.categorias.map((c) => c.nombre).join(', ') || 'Sin categoría'}
+                </span>
               </div>
-            </div>
 
-            <div className={styles.actions}>
+              <span className={styles.precio}>${Number(product.precio).toFixed(2)}</span>
 
-              <button
-                type="button"
-                className={styles.iconButton}
-                disabled={saving}
-                onClick={() => handleEdit(product)}
-                aria-label={`Editar ${product.nombre}`}
-                title="Editar producto"
-              >
-                <svg
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  aria-hidden="true"
+              <div className={styles.estados}>
+                <span className={`${styles.stock} ${hayStock(product.cantidad) ? styles.conStock : styles.sinStock}`}>
+                  {textoStock(product.cantidad)}
+                </span>
+                {!product.estado && <span className={styles.inactivo}>Inactivo</span>}
+              </div>
+
+              <div className={styles.acciones}>
+                <Link
+                  to={`/admin/productos/${product.id}`}
+                  state={{ search }}
+                  className={styles.iconButton}
+                  aria-label={`Editar ${product.nombre}`}
+                  title="Editar producto"
                 >
-                  <path d="m16 3 5 5-12 12H4v-5L16 3Z" />
-                  <path d="m14 5 5 5" />
-                </svg>
-              </button>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m16 3 5 5-12 12H4v-5L16 3Z" />
+                    <path d="m14 5 5 5" />
+                  </svg>
+                </Link>
 
-              <button
-                type="button"
-                className={`${styles.iconButton} ${styles.deleteButton}`}
-                disabled={saving}
-                onClick={() => handleDelete(product)}
-                aria-label={`Eliminar ${product.nombre}`}
-                title="Eliminar producto"
-              >
-                <svg
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  aria-hidden="true"
+                <button
+                  type="button"
+                  className={`${styles.iconButton} ${styles.deleteButton}`}
+                  disabled={busy}
+                  onClick={() => handleDelete(product)}
+                  aria-label={`Eliminar ${product.nombre}`}
+                  title="Eliminar producto"
                 >
-                  <path d="M3 6h18" />
-                  <path d="M9 6V4h6v2" />
-                  <path d="M5 6l1 14h12l1-14" />
-                  <path d="M10 10v6M14 10v6" />
-                </svg>
-              </button>
-            </div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M9 6V4h6v2" />
+                    <path d="M5 6l1 14h12l1-14" />
+                    <path d="M10 10v6M14 10v6" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
-          </li>
-        ))}
-      </ul>
-    </>
+      {totalPaginas > 1 && (
+        <nav className={styles.paginacion} aria-label="Páginas de productos">
+          <button type="button" disabled={pagina === 1} onClick={() => setPagina(pagina - 1)}>
+            Anterior
+          </button>
+          <span>Página {pagina} de {totalPaginas}</span>
+          <button type="button" disabled={pagina === totalPaginas} onClick={() => setPagina(pagina + 1)}>
+            Siguiente
+          </button>
+        </nav>
+      )}
+    </div>
   );
 }

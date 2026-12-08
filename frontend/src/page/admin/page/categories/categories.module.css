@@ -1,36 +1,135 @@
 .title {
   margin: 0 0 1rem;
   font-size: 1.3rem;
-  color: var(--color-text);
 }
 
-.list {
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  display: grid;
-  gap: 0;
+.empty {
+  color: var(--color-text-light);
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: #9f2020;
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+
+/* ---------- Barra superior: buscador a la izquierda, "Agregar" a la derecha ---------- */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.campo {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.campo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: #fff;
-  overflow: hidden;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
 }
 
-.row {
+.campo input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.limpiar {
+  padding: 0.5rem 0.25rem;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.agregar {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.2rem;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.agregar:hover {
+  opacity: 0.9;
+}
+
+/* ---------- Lista ---------- */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fila {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Las subcategorías van sangradas, debajo de su categoría principal */
+.sub {
+  margin-left: 1.5rem;
+  border-left: 4px solid var(--color-primary);
+}
+
+.nombre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.row:last-child {
-  border-bottom: 0;
+.dato {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
 }
 
-.actions {
+.acciones {
   display: flex;
   flex-wrap: nowrap;
   justify-content: flex-end;
@@ -75,71 +174,26 @@
   cursor: wait;
 }
 
-form.compactForm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: #fbfbfb;
-}
-
-.compactForm h2,
-.compactForm label {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.compactForm h2 {
-  font-size: 1.1rem;
-}
-
-form.compactForm input {
-  flex: 1 1 12rem;
-  width: auto;
-  min-width: 0;
-}
-
-.compactForm button {
-  justify-content: center;
-  border-radius: 8px;
-}
-
-form.compactForm select {
-  flex: 1 1 12rem;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: #fff;
-  font: inherit;
-}
-
-.field {
-  display: grid;
-  gap: 0.5rem;
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
-.categoryInfo {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.categoryDescription {
-  font-size: 0.85rem;
-  color: var(--color-text-light);
-}
-
+/* MD — tablet (≥ 768px): buscador y botón en la misma fila */
 @media (min-width: 768px) {
-  .title { font-size: 1.5rem; }
-  .row { padding: 0.9rem 1rem; gap: 1rem; }
-  form.compactForm { padding: 1.25rem; }
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .campo {
+    flex: 0 1 auto;
+  }
+
+  .campo input {
+    width: auto;
+    min-width: 20rem;
+    min-height: 0;
+  }
+
+  .agregar {
+    flex: 0 0 auto;
+    margin-left: auto;
+    /* empuja el botón al borde derecho */
+    min-height: 0;
+  }
 }

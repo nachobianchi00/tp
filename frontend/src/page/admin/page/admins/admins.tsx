@@ -1,283 +1,152 @@
 import { useEffect, useState } from 'react';
-import type { SubmitEvent } from 'react';
-import { HttpError } from '../../../../service/http';
-import { createAdmin, deleteAdmin, getAdmins, updateAdmin, type AdminUser } from '../../../../service/admin.service';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { deleteAdmin, getAdmins, type AdminUser } from '../../../../service/admin.service';
 import { useAuth } from '../../../../context/authContext/useAuth';
-import panel from '../../../myAccount/accountPanel.module.css';
+import { adminErrorMessage } from '../../../../util/adminError';
+import { normalize } from '../../../../util/normalize';
 import styles from './admins.module.css';
-
-function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof HttpError) {
-    if (error.status === 409) {
-      return 'Ya existe una cuenta con ese correo o un administrador con ese DNI.';
-    }
-    if (error.status === 401 || error.status === 403) {
-      return 'Volvé a ingresar con una cuenta de administrador.';
-    }
-    if (error.status === 404) {
-      return 'Ese administrador ya no existe. Recargá la página.';
-    }
-  }
-  return fallback;
-}
 
 export default function Admins() {
   const { identity } = useAuth();
-  const [admins, setAdmins] = useState<AdminUser[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [name, setName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [dni, setDni] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [admins, setAdmins] = useState<AdminUser[] | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [message, setMessage] = useState('');
+  const [deleted, setDeleted] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const notice = deleted || (location.state as { notice?: string } | null)?.notice;
+
+  // El buscador vive en la URL (?q=ana): al volver de la edición se conserva.
+  const buscado = searchParams.get('q') ?? '';
+  const search = searchParams.toString();
 
   useEffect(() => {
     getAdmins()
       .then(setAdmins)
-      .catch((cause) => setError(errorMessage(cause, 'No se pudieron cargar los administradores.')))
-      .finally(() => setLoading(false));
+      .catch((cause) => setLoadError(adminErrorMessage(cause, 'No pudimos cargar los administradores.')));
   }, []);
 
-  function resetForm() {
-    setEditingId(null);
-    setName('');
-    setLastName('');
-    setDni('');
-    setEmail('');
-    setPassword('');
-    setError('');
-    setNotice('');
-  }
-
-  function handleEdit(admin: AdminUser) {
-    setEditingId(admin.id);
-    setName(admin.nombre);
-    setLastName(admin.apellido);
-    setDni(String(admin.dni));
-    setEmail(admin.mail);
-    setPassword('');
-    setError('');
-    setNotice('');
-  }
-
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (loading || saving) return;
-
-    setError('');
-    setNotice('');
-
-    if (name.trim() === '' || lastName.trim() === '' || email.trim() === '') {
-      setError('Completá nombre, apellido y correo.');
-      return;
-    }
-
-    const dniNumber = Number(dni);
-    if (!Number.isSafeInteger(dniNumber) || dniNumber <= 0) {
-      setError('El DNI debe ser un número entero positivo.');
-      return;
-    }
-
-    if (editingId === null && password.trim() === '') {
-      setError('Ingresá una contraseña para el nuevo administrador.');
-      return;
-    }
-
-    const adminInput = {
-      name: name.trim(),
-      lastName: lastName.trim(),
-      dni: dniNumber,
-      email: email.trim().toLowerCase(),
-    };
-    const newPassword = password.trim();
-
-    setSaving(true);
-
-    try {
-      const savedAdmin = editingId === null
-      ? await createAdmin(adminInput, newPassword)
-      : await updateAdmin(editingId, adminInput, newPassword || undefined);
-
-    if (editingId === null) {
-      setAdmins((previous) => [...previous, savedAdmin]);
-    } else {
-      setAdmins((previous) =>
-        previous.map((admin) => admin.id === editingId ? savedAdmin : admin)
-      );
-    }
-
-      resetForm();
-      setNotice('Administrador guardado correctamente.');
-    } catch (cause) {
-      setError(errorMessage(cause, 'No se pudo guardar el administrador. Revisá los datos.'));
-    } finally {
-      setSaving(false);
-    }
+  function setBuscado(valor: string) {
+    const nuevos = new URLSearchParams(searchParams);
+    if (valor) nuevos.set('q', valor);
+    else nuevos.delete('q');
+    setSearchParams(nuevos, { replace: true }); // tipear no llena el historial
   }
 
   async function handleDelete(admin: AdminUser) {
-    if (saving || admin.id === identity?.id) return;
-    if (!window.confirm(`¿Eliminar al administrador "${admin.nombre} ${admin.apellido}"?`)) return;
+    if (busy || admin.id === identity?.id) return;
+    const nombre = `${admin.nombre} ${admin.apellido}`;
+    if (!window.confirm(`¿Eliminar al administrador "${nombre}"? Esta acción no se puede deshacer.`)) return;
 
-    setSaving(true);
-    setError('');
-    setNotice('');
+    setBusy(true);
+    setMessage('');
+    setDeleted('');
 
     try {
       await deleteAdmin(admin.id);
-
-      setAdmins((previous) => previous.filter((item) => item.id !== admin.id));
-
-      if (editingId === admin.id) resetForm();
-
-      setNotice('Administrador eliminado correctamente.');
+      setAdmins((previous) => previous?.filter((item) => item.id !== admin.id) ?? null);
+      setDeleted(`Se eliminó a ${nombre}.`);
     } catch (cause) {
-      setError(errorMessage(cause, 'No se pudo eliminar el administrador.'));
+      setMessage(adminErrorMessage(cause, 'No se pudo eliminar el administrador.'));
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
+  // "ana gomez" encuentra a "Ana Gómez" (sin importar mayúsculas, tildes ni orden).
+  const palabras = normalize(buscado).split(' ').filter(Boolean);
+  const visibles = admins?.filter((a) => {
+    const texto = normalize(`${a.nombre} ${a.apellido} ${a.mail} ${a.dni}`);
+    return palabras.every((palabra) => texto.includes(palabra));
+  });
+
   return (
-    <>
+    <div>
       <h1 className={styles.title}>Administradores</h1>
-      <p className={panel.texto}>Administrá las cuentas de acceso al panel.</p>
 
-      {loading && <p className={panel.texto}>Cargando administradores…</p>}
-      {error && <p className={panel.error} role="alert">{error}</p>}
-      {notice && <p className={panel.aviso} role="status">{notice}</p>}
-
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <h2>{editingId === null ? 'Nuevo administrador' : 'Editar administrador'}</h2>
-
-        <div className={styles.field}>
-          <label htmlFor="admin-name">Nombre</label>
+      <div className={styles.barra}>
+        <label className={styles.campo}>
+          Buscar administrador
           <input
-            id="admin-name" type="text" required maxLength={255}
-            disabled={loading || saving} value={name}
-            onChange={(event) => setName(event.target.value)}
+            type="search"
+            placeholder="Nombre, apellido, correo o DNI"
+            value={buscado}
+            onChange={(e) => setBuscado(e.target.value)}
           />
-        </div>
+        </label>
 
-        <div className={styles.field}>
-          <label htmlFor="admin-last-name">Apellido</label>
-          <input
-            id="admin-last-name" type="text" required maxLength={255}
-            disabled={loading || saving} value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="admin-dni">DNI</label>
-          <input
-            id="admin-dni" type="number" required min="1" step="1"
-            disabled={loading || saving} value={dni}
-            onChange={(event) => setDni(event.target.value)}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="admin-email">Correo electrónico</label>
-          <input
-            id="admin-email" type="email" required maxLength={255}
-            disabled={loading || saving} value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="admin-password">
-            {editingId === null ? 'Contraseña' : 'Nueva contraseña (opcional)'}
-          </label>
-          <input
-            id="admin-password" type="password" autoComplete="new-password"
-            required={editingId === null} disabled={loading || saving}
-            value={password}
-            placeholder={editingId === null ? '' : 'Dejá vacío para conservar la actual'}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
-
-        <div className={styles.formActions}>
-          <button type="submit" className={panel.boton} disabled={loading || saving}>
-            {saving ? 'Procesando…' : 'Guardar administrador'}
+        {buscado && (
+          <button type="button" className={styles.limpiar} onClick={() => setBuscado('')}>
+            Limpiar búsqueda
           </button>
+        )}
 
-          {editingId !== null && (
-            <button
-              type="button" className={`${panel.boton} ${panel.secundario}`}
-              disabled={saving} onClick={resetForm}
-            >
-              Cancelar edición
-            </button>
-          )}
-        </div>
-      </form>
+        <Link to="/admin/administradores/nuevo" state={{ search }} className={styles.agregar}>
+          Agregar administrador
+        </Link>
+      </div>
 
-      {!loading && !error && admins.length === 0 && (
-        <p className={panel.texto}>Todavía no hay administradores.</p>
+      {notice && <p className={styles.aviso} role="status">{notice}</p>}
+      {message && <p className={styles.error} role="alert">{message}</p>}
+      {loadError && <p className={styles.error}>{loadError}</p>}
+      {!loadError && !admins && <p className={styles.empty}>Cargando…</p>}
+      {admins && admins.length === 0 && <p className={styles.empty}>Todavía no hay administradores.</p>}
+      {admins && admins.length > 0 && visibles?.length === 0 && (
+        <p className={styles.empty}>No hay administradores para mostrar.</p>
       )}
 
-      {admins.length > 0 && (
-        <ul className={styles.list}>
-          {admins.map((admin) => (
-            <li key={admin.id} className={styles.row}>
-              <div className={styles.adminInfo}>
-                <strong>
-                  {admin.nombre} {admin.apellido}
-                  {admin.id === identity?.id && ' (Tu cuenta)'}
-                </strong>
-                <span>{admin.mail}</span>
-                <span>DNI: {admin.dni}</span>
-              </div>
+      {visibles && visibles.length > 0 && (
+        <ul className={styles.lista}>
+          {visibles.map((admin) => {
+            const nombre = `${admin.nombre} ${admin.apellido}`;
+            const esMiCuenta = admin.id === identity?.id;
 
-              <div className={styles.actions}>
-                <button
-                  type="button" className={styles.iconButton}
-                  disabled={saving} onClick={() => handleEdit(admin)}
-                  aria-label={`Editar a ${admin.nombre} ${admin.apellido}`}
-                  title="Editar administrador"
-                >
-                  <svg
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="m16 3 5 5-12 12H4v-5L16 3Z" />
-                    <path d="m14 5 5 5" />
-                  </svg>
-                </button>
+            return (
+              <li key={admin.id} className={styles.fila}>
+                <div className={styles.nombre}>
+                  <strong>{nombre}</strong>
+                  <span className={styles.dato}>{admin.mail} · DNI {admin.dni}</span>
+                  {esMiCuenta && <span className={styles.chip}>Tu cuenta</span>}
+                </div>
 
-                <button
-                  type="button" className={`${styles.iconButton} ${styles.deleteButton}`}
-                  disabled={saving || admin.id === identity?.id}
-                  onClick={() => handleDelete(admin)}
-                  aria-label={`Eliminar a ${admin.nombre} ${admin.apellido}`}
-                  title={admin.id === identity?.id
-                    ? 'Tu cuenta actual no se elimina desde esta pantalla'
-                    : 'Eliminar administrador'}
-                >
-                  <svg
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                    aria-hidden="true"
+                <div className={styles.acciones}>
+                  <Link
+                    to={`/admin/administradores/${admin.id}`}
+                    state={{ search }}
+                    className={styles.iconButton}
+                    aria-label={`Editar a ${nombre}`}
+                    title="Editar administrador"
                   >
-                    <path d="M3 6h18" />
-                    <path d="M9 6V4h6v2" />
-                    <path d="M5 6l1 14h12l1-14" />
-                    <path d="M10 10v6M14 10v6" />
-                  </svg>
-                </button>
-              </div>
-            </li>
-          ))}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m16 3 5 5-12 12H4v-5L16 3Z" />
+                      <path d="m14 5 5 5" />
+                    </svg>
+                  </Link>
+
+                  <button
+                    type="button"
+                    className={`${styles.iconButton} ${styles.deleteButton}`}
+                    disabled={busy || esMiCuenta}
+                    onClick={() => handleDelete(admin)}
+                    aria-label={`Eliminar a ${nombre}`}
+                    title={esMiCuenta ? 'Tu cuenta actual no se elimina desde esta pantalla' : 'Eliminar administrador'}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 6h18" />
+                      <path d="M9 6V4h6v2" />
+                      <path d="M5 6l1 14h12l1-14" />
+                      <path d="M10 10v6M14 10v6" />
+                    </svg>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </>
+    </div>
   );
 }
