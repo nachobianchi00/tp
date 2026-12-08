@@ -27,8 +27,8 @@ const ACCIONES_POR_ESTADO: Record<PedidoEstado, OrderAction[]> = {
   cancelado: [],
 };
 
-// Solo se borran pedidos que no movieron stock ni son historial de ventas.
-const SE_PUEDE_ELIMINAR: PedidoEstado[] = ['pendiente', 'cancelado'];
+// Solo se borran pedidos cancelados o entregados(los demas siguen en curso y no se pueden borrar)
+const SE_PUEDE_ELIMINAR: PedidoEstado[] = ['cancelado', 'entregado'];
 
 function errorText(error: unknown) {
   return error instanceof HttpError && error.status === 409
