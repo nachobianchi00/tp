@@ -53,3 +53,16 @@ export async function changeOrderState(id: number, action: OrderAction): Promise
 export async function deleteOrder(id: number): Promise<void> {
   await http(`/pedidos/${id}`, { method: 'DELETE' });
 }
+
+// Edición de los productos de un pedido pendiente (solo admin).
+export async function addOrderDetail(pedido: number, producto: number, cantidad: number): Promise<void> {
+  await http('/detalles-pedido', { method: 'POST', body: JSON.stringify({ pedido, producto, cantidad }) });
+}
+
+export async function updateOrderDetail(id: number, cantidad: number): Promise<void> {
+  await http(`/detalles-pedido/${id}`, { method: 'PUT', body: JSON.stringify({ cantidad }) });
+}
+
+export async function removeOrderDetail(id: number): Promise<void> {
+  await http(`/detalles-pedido/${id}`, { method: 'DELETE' });
+}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useCatalog } from '../../../../context/catalogContext/useCatalog';
 import { HttpError } from '../../../../service/http';
-import { changeOrderState, deleteOrder, getOrder } from '../../../../service/order.service';
+import { addOrderDetail, changeOrderState, deleteOrder, getOrder, removeOrderDetail, updateOrderDetail, } from '../../../../service/order.service';
 import type { OrderAction } from '../../../../service/order.service';
 import type { PedidoEstado, PedidoType } from '../../../../type/pedidoType';
 import styles from './orderDetail.module.css';
@@ -45,6 +46,8 @@ export default function OrderDetail() {
   const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [nuevoProducto, setNuevoProducto] = useState('');
+  const [nuevaCantidad, setNuevaCantidad] = useState(1);
 
   // La lista manda su filtro (?estado=...) para que "Volver" deje la lista como estaba.
   const search = (location.state as { search?: string } | null)?.search;
@@ -83,6 +86,37 @@ export default function OrderDetail() {
       setBusy(false);
     }
   }
+
+  // Cambia un renglón y vuelve a pedir el pedido para mostrar el total que calculó el backend.
+  async function editDetail(run: () => Promise<void>) {
+    if (!order) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await run();
+      setOrder(await getOrder(order.id));
+    } catch (error) {
+      setMessage(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function handleAdd(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!order || !nuevoProducto) return;
+    editDetail(async () => {
+      await addOrderDetail(order.id, Number(nuevoProducto), nuevaCantidad);
+      setNuevoProducto('');
+      setNuevaCantidad(1);
+    });
+  }
+
+  const editable = order.estado === 'pendiente';
+  const disponibles = products.filter(
+    (p) => p.cantidad > 0 && !order.detallePedido.some((d) => d.producto === p.id),
+  );
+
 
   const acciones = ACCIONES_POR_ESTADO[order.estado];
   const subtotal = order.detallePedido.reduce((suma, d) => suma + d.cantidad * d.precioUnitario, 0);
@@ -127,9 +161,66 @@ export default function OrderDetail() {
             <li key={d.id} className={styles.producto}>
               <span>{d.cantidad} x {products.find((p) => p.id === d.producto)?.nombre ?? `Producto #${d.producto}`}</span>
               <span>${(d.cantidad * d.precioUnitario).toFixed(2)}</span>
+              {editable && (
+                <span className={styles.editar}>
+                  <button
+                    type="button"
+                    className={styles.mini}
+                    aria-label="Restar uno"
+                    disabled={busy || d.cantidad === 1}
+                    onClick={() => editDetail(() => updateOrderDetail(d.id, d.cantidad - 1))}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.mini}
+                    aria-label="Sumar uno"
+                    disabled={busy}
+                    onClick={() => editDetail(() => updateOrderDetail(d.id, d.cantidad + 1))}
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.mini}
+                    disabled={busy || order.detallePedido.length === 1}
+                    title={order.detallePedido.length === 1 ? 'El pedido debe tener al menos un producto' : undefined}
+                    onClick={() => editDetail(() => removeOrderDetail(d.id))}
+                  >
+                    Quitar
+                  </button>
+                </span>
+              )}
             </li>
           ))}
         </ul>
+
+        {editable && (
+          <form className={styles.agregar} onSubmit={handleAdd}>
+            <select
+              aria-label="Producto a agregar"
+              value={nuevoProducto}
+              onChange={(e) => setNuevoProducto(e.target.value)}
+            >
+              <option value="">Agregar producto…</option>
+              {disponibles.map((p) => (
+                <option key={p.id} value={p.id}>{p.nombre} (${p.precio})</option>
+              ))}
+            </select>
+            <input
+              type="number"
+              aria-label="Cantidad"
+              min={1}
+              value={nuevaCantidad}
+              onChange={(e) => setNuevaCantidad(Math.max(1, Number(e.target.value)))}
+            />
+            <button type="submit" className={styles.mini} disabled={busy || !nuevoProducto}>
+              Agregar
+            </button>
+          </form>
+        )}
+
         <dl className={styles.totales}>
           <dt>Subtotal</dt><dd>${subtotal.toFixed(2)}</dd>
           <dt>Envío</dt><dd>${order.metodoEnvio.costo.toFixed(2)}</dd>

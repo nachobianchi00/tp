@@ -121,6 +121,50 @@
   font-size: 1.05rem;
 }
 
+/* ---------- Edición de productos (solo pedidos pendientes) ---------- */
+.editar {
+  display: flex;
+  gap: 0.4rem;
+  flex-basis: 100%;
+}
+
+.mini {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mini:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.agregar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.agregar select {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 36px;
+  font: inherit;
+}
+
+.agregar input {
+  width: 5rem;
+  min-height: 36px;
+  font: inherit;
+}
+
 /* ---------- Acciones: celular, botones a todo el ancho ---------- */
 .error {
   color: #9f2020;
@@ -168,4 +212,5 @@
     gap: 0.35rem 1rem;
   }
   .boton { flex: 0 1 auto; min-height: 0; }
+  .agregar select { flex: 1 1 auto; }
 }
