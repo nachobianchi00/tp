@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/cartContext/useCart';
 import { productImage } from '../../util/productImage';
 import styles from './cart.module.css';
@@ -6,6 +6,8 @@ import styles from './cart.module.css';
 export default function Cart() {
   const { items, removeFromCart, updateQuantity, totalPrice } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  const aviso: string | undefined = location.state?.aviso;
 
   if (items.length === 0) {
     return (
@@ -19,6 +21,7 @@ export default function Cart() {
   return (
     <div className={styles.container}>
       <h1 className={styles.titulo}>Carrito</h1>
+      {aviso && <p className={styles.aviso} role="status">{aviso}</p>}
 
       <div className={styles.contenido}>
         <div className={styles.listaProductos}>

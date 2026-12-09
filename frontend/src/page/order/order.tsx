@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useCart } from '../../context/cartContext/useCart';
 import { useCatalog } from '../../context/catalogContext/useCatalog';
 import { cancelOrder, getOrder } from '../../service/order.service';
 import type { PedidoType } from '../../type/pedidoType';
@@ -42,7 +43,10 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 export default function Order() {
   const { id } = useParams();
-  const { products } = useCatalog();
+  const { products, loading: loadingCatalog, error: catalogError } = useCatalog();
+  const { items, addToCart } = useCart();
+  const navigate = useNavigate();
+  const [repeatError, setRepeatError] = useState('');
   const [order, setOrder] = useState<PedidoType | null>(null);
   const [error, setError] = useState(false);
   const [cancelError, setCancelError] = useState('');
@@ -68,6 +72,37 @@ export default function Order() {
     } finally {
       setCancelling(false);
     }
+  }
+
+  function handleRepeat() {
+    if (!order) return;
+    let agregados = 0;
+    let hayFaltantes = false;
+    let hayReducidos = false;
+
+    for (const d of order.detallePedido) {
+      // el catálogo solo trae productos activos
+      const product = products.find((p) => p.id === d.producto);
+      if (!product || product.cantidad === 0) {
+        hayFaltantes = true;
+        continue;
+      }
+
+      const enCarrito = items.find((i) => i.product.id === product.id)?.quantity ?? 0;
+      if (enCarrito + d.cantidad > product.cantidad) hayReducidos = true;
+      addToCart(product, Math.min(d.cantidad, product.cantidad));
+      agregados++;
+    }
+
+    if (agregados === 0) {
+      setRepeatError('Ninguno de los productos de este pedido está disponible.');
+      return;
+    }
+
+    const avisos: string[] = [];
+    if (hayFaltantes) avisos.push('Algunos productos ya no están disponibles y no se agregaron.');
+    if (hayReducidos) avisos.push('Ajustamos algunas cantidades según el stock actual.');
+    navigate('/carrito', { state: { aviso: avisos.join(' ') } });
   }
 
   const showTransfer = order.metodoPago.descripcion === TRANSFER_METHOD && order.estado === 'pendiente';
@@ -171,6 +206,18 @@ export default function Order() {
           </div>
         </div>
       )}
+
+      <div className={styles.repetir}>
+        {repeatError && <p className={styles.errorCancelar}>{repeatError}</p>}
+        <button
+          type="button"
+          className={styles.repetirBoton}
+          onClick={handleRepeat}
+          disabled={loadingCatalog || catalogError}
+        >
+          Repetir pedido
+        </button>
+      </div>
 
       <Link to="/mi-cuenta/pedidos" className={styles.link}>Volver a mis pedidos</Link>
     </div>
