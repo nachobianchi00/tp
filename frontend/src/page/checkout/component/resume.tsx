@@ -22,9 +22,12 @@ export default function Resumen({ entregaData, payData }: ResumenProps) {
   const costoEnvio = entregaData.metodoEnvio?.costo ?? 0;
   const total = totalPrice + costoEnvio;
 
-  const puedeConfirmar =
-    items.length > 0 && entregaData.metodoEnvio !== null && payData.metodoPago !== null;
+  const faltaDomicilio =
+  entregaData.metodoEnvio?.requiereDireccion && entregaData.domicilioEnvio.trim() === '';
 
+  const puedeConfirmar =
+  items.length > 0 && entregaData.metodoEnvio !== null && payData.metodoPago !== null && !faltaDomicilio;
+  
   async function handleConfirmar() {
     if (!puedeConfirmar || sending) return;
     setSending(true);

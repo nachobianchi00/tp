@@ -159,6 +159,11 @@ export default function Order() {
             <strong>Observación:</strong> {order.observacion}
           </p>
         )}
+        {order.domicilioEnvio && (
+          <p className={styles.observacion}>
+            <strong>Domicilio de envío:</strong> {order.domicilioEnvio}
+          </p>
+        )}
       </section>
 
       {showTransfer && (

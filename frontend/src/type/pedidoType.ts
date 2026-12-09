@@ -17,6 +17,7 @@ export interface PedidoType {
   fechaCreacion: string;
   total: number;
   observacion?: string | null;
+  domicilioEnvio?: string | null;
   cliente: ClientProfile;
   metodoEnvio: DeliveryMethod;
   metodoPago: PayMethod;

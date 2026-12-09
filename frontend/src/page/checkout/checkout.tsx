@@ -10,6 +10,7 @@ export default function Checkout() {
   const [entregaData, setEntregaData] = useState<DeliveryData>({
     metodoEnvio: null,
     observacion: '',
+    domicilioEnvio: '',
   });
 
   const [payData, setPayData] = useState<PayData>({

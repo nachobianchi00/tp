@@ -22,6 +22,7 @@ interface NuevoPedidoInput {
   metodoPago: number
   metodoEnvio: number
   observacion?: string
+  domicilioEnvio?: string
   detallePedido: DetallePedidoInput[]
 }
 
@@ -43,6 +44,7 @@ function parseNuevoPedido(value: unknown): NuevoPedidoInput {
     metodoPago: requirePositiveInteger(body.metodoPago, 'metodoPago'),
     metodoEnvio: requirePositiveInteger(body.metodoEnvio, 'metodoEnvio'),
     observacion: optionalString(body.observacion, 'observacion'),
+    domicilioEnvio: optionalString(body.domicilioEnvio, 'domicilioEnvio'),
     detallePedido,
   }
 }
@@ -84,6 +86,9 @@ export async function createPedido(value: unknown) {
     if (!metodoEnvio) throw new AppError('Metodo de envio not found', 404)
     if (!metodoPago.estado) throw new AppError('Metodo de pago is inactive', 409)
     if (!metodoEnvio.estado) throw new AppError('Metodo de envio is inactive', 409)
+    if (metodoEnvio.requiereDireccion && !input.domicilioEnvio) {
+      throw new AppError('domicilioEnvio is required for this delivery method', 400)
+    }
 
     const cantidadesPorProducto = new Map<number, number>()
     for (const detalle of input.detallePedido) {
@@ -111,6 +116,7 @@ export async function createPedido(value: unknown) {
       metodoPago,
       metodoEnvio,
       observacion: input.observacion,
+      domicilioEnvio: metodoEnvio.requiereDireccion ? input.domicilioEnvio : undefined,
       estado: EstadoPedido.PENDIENTE,
       fechaCreacion: new Date(),
       total: 0,
@@ -138,7 +144,7 @@ export async function createPedido(value: unknown) {
 }
 
 export async function updatePedido(id: number, value: unknown) {
-  const body = requireAllowedFields(value, ['cliente', 'metodoPago', 'observacion'])
+  const body = requireAllowedFields(value, ['cliente', 'metodoPago', 'observacion', 'domicilioEnvio'])
   return em.transactional(async transactionalEm => {
     const pedido = await transactionalEm.findOne(
       Pedido,
@@ -163,6 +169,7 @@ export async function updatePedido(id: number, value: unknown) {
       pedido.metodoPago = metodoPago
     }
     if ('observacion' in body) pedido.observacion = optionalString(body.observacion, 'observacion')
+    if ('domicilioEnvio' in body) pedido.domicilioEnvio = optionalString(body.domicilioEnvio, 'domicilioEnvio')
     await transactionalEm.flush()
     return pedido
   })

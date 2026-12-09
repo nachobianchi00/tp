@@ -21,7 +21,11 @@ export default function Entrega({ entregaData, onChange }: EntregaProps) {
   }, [identity]);
 
   function handleSelectMetodo(metodo: DeliveryMethod) {
-    onChange({ ...entregaData, metodoEnvio: metodo });
+    onChange({ ...entregaData, metodoEnvio: metodo, domicilioEnvio: entregaData.domicilioEnvio || direccion });
+  }
+
+  function handleDomicilioChange(value: string) {
+    onChange({ ...entregaData, domicilioEnvio: value });
   }
 
   function handleObservacionChange(value: string) {
@@ -52,8 +56,14 @@ export default function Entrega({ entregaData, onChange }: EntregaProps) {
         <>
           <p className={styles.envioInfo}>Tiempo estimado: {entregaData.metodoEnvio.tiempoEstimado}</p>
           <div className={styles.direccionBox}>
-            <p className={styles.direccionLabel}>Se enviará a:</p>
-            <p className={styles.direccionTexto}>{direccion}</p>
+            <label className={styles.direccionLabel} htmlFor="domicilio">Se enviará a:</label>
+            <input
+              id="domicilio"
+              className={styles.observacionInput}
+              value={entregaData.domicilioEnvio}
+              onChange={(e) => handleDomicilioChange(e.target.value)}
+              placeholder="Calle, número, ciudad"
+            />
           </div>
         </>
       )}

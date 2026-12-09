@@ -30,6 +30,9 @@ export class Pedido extends BaseEntity {
   @Property({ nullable: true })
   observacion?: string;
 
+  @Property({ nullable: true })
+  domicilioEnvio?: string;
+
   @ManyToOne(() => Cliente)
   cliente!: Cliente & object; 
 

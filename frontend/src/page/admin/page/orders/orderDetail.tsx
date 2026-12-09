@@ -114,6 +114,7 @@ export default function OrderDetail() {
         <h2 className={styles.subtitulo}>Entrega y pago</h2>
         <dl className={styles.datos}>
           <dt>Envío</dt><dd>{order.metodoEnvio.descripcion}</dd>
+          {order.domicilioEnvio && <><dt>Domicilio</dt><dd>{order.domicilioEnvio}</dd></>}
           <dt>Pago</dt><dd>{order.metodoPago.descripcion}</dd>
           {order.observacion && <><dt>Observación</dt><dd>{order.observacion}</dd></>}
         </dl>

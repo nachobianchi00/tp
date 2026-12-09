@@ -11,6 +11,7 @@ export async function createOrder(items: CartItem[], delivery: DeliveryData, pay
       metodoPago: pay.metodoPago?.id,
       metodoEnvio: delivery.metodoEnvio?.id,
       observacion: delivery.observacion, 
+      domicilioEnvio: delivery.metodoEnvio?.requiereDireccion ? delivery.domicilioEnvio.trim() : undefined,
       detallePedido: items.map((i) => ({ producto: i.product.id, cantidad: i.quantity })),
     }),
   });
