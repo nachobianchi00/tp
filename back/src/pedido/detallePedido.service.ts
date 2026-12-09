@@ -82,7 +82,8 @@ export async function createDetallePedido(value: unknown) {
       cantidad,
       precioUnitario: precioEnCentavos / 100,
     })
-    await recalculatePedidoTotal(transactionalEm, pedido, [detalle])
+    await transactionalEm.flush()
+    await recalculatePedidoTotal(transactionalEm, pedido)
     await transactionalEm.flush()
     return detalle
   })
