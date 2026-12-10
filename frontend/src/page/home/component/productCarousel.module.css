@@ -1,0 +1,100 @@
+.container {
+  max-width: 1100px;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+
+.shelf {
+  margin-bottom: 2rem;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--color-text);
+}
+
+.seeAll {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* Fila deslizable: en celular se arrastra con el dedo */
+.row {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.item {
+  flex: 0 0 auto;
+  width: 140px;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: block;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+}
+
+.name {
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.noStock {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  margin: 0.2rem 0 0;
+}
+
+@media (min-width: 768px) {
+  .container {
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .row {
+    gap: 1rem;
+  }
+
+  .item {
+    width: 180px;
+  }
+}
