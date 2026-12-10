@@ -1,6 +1,7 @@
 :root {
   --color-primary: #3480B1;
   --color-primary-light: #3480B1;
+  --color-primary-dark: #2A6A94;
   --color-secondary: #FFFFFF;
   --color-text: #212121;
   --color-text-light: #757575;
@@ -25,6 +26,19 @@ body {
   color: var(--color-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos: interlineado más corto y letras apenas más juntas */
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* números del mismo ancho, así quedan alineados en las tablas */
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Los controles de formulario no heredan la fuente por defecto: lo forzamos */

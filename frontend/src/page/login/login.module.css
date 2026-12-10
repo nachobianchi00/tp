@@ -57,6 +57,11 @@
   margin-top: 1rem;
   background: var(--color-bg-light);
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.retry:hover:not(:disabled) {
+  background: var(--color-border);
 }
 
 .button:disabled,

@@ -108,7 +108,7 @@
 }
 
 .botonAgregar:hover {
-  background: var(--color-primary-light);
+  background: var(--color-primary-dark);
 }
 
 /* ADVICE — cartel de confirmación flotante (celular: de lado a lado) */

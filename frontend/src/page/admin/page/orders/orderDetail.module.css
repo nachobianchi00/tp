@@ -109,6 +109,7 @@
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .totales dd {
@@ -138,6 +139,11 @@
   color: var(--color-primary);
   font: inherit;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.mini:hover:not(:disabled) {
+  background: var(--color-bg-light);
 }
 
 .mini:disabled {

@@ -94,6 +94,7 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s;
 }
 
 .guardar {
@@ -104,6 +105,10 @@
 .cancelar {
   background: var(--color-secondary);
   color: var(--color-primary);
+}
+
+.cancelar:hover {
+  background: var(--color-bg-light);
 }
 
 .guardar:disabled {

@@ -80,6 +80,7 @@
   border-top: 1px solid var(--color-border);
   margin-top: 0.75rem;
   padding-top: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* DATOS DE LA TRANSFERENCIA: celular apilado */
@@ -196,6 +197,12 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+/* rojo suave al pasar el mouse */
+.cancelarBoton:hover:not(:disabled) {
+  background: #fbe4e4;
 }
 
 .cancelarBoton:disabled {

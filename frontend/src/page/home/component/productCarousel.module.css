@@ -4,13 +4,17 @@
   padding: 0 1rem;
 }
 
+/* GÓNDOLA: panel gris para separar una categoría de otra */
 .shelf {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--color-bg-light);
 }
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.75rem;
@@ -18,8 +22,35 @@
 
 .title {
   margin: 0;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--color-primary); /* marca de color */
   font-size: 1.2rem;
   color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.arrow {
+  display: none;  /* en celular no se muestran */
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.arrow:hover {
+  background: var(--color-border);
 }
 
 .seeAll {
@@ -39,16 +70,26 @@
   gap: 0.75rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scrollbar-width: none; 
 }
 
+.row::-webkit-scrollbar {
+  display: none; 
+}
+
+/* en columna, así el botón queda abajo y alineado */
 .item {
   flex: 0 0 auto;
   width: 140px;
   scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
 }
 
+/* Foto, nombre y precio llevan al detalle */
 .card {
   display: block;
+  margin-bottom: 0.6rem;
   text-decoration: none;
   color: var(--color-text);
 }
@@ -60,6 +101,12 @@
   border-radius: 8px;
   background: var(--color-bg-light);
   border: 1px solid var(--color-border);
+  display: block;
+}
+
+.card:hover .name,
+.card:focus-visible .name {
+  color: var(--color-primary);
 }
 
 .name {
@@ -72,12 +119,6 @@
   font-weight: 700;
   color: var(--color-primary);
   margin: 0;
-}
-
-.noStock {
-  font-size: 0.8rem;
-  color: var(--color-text-light);
-  margin: 0.2rem 0 0;
 }
 
 @media (min-width: 768px) {
@@ -96,5 +137,17 @@
 
   .item {
     width: 180px;
+  }
+
+  .shelf {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
