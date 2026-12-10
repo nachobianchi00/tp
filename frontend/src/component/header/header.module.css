@@ -1,5 +1,9 @@
-/* HEADER — contenedor general */
+/* HEADER — contenedor general: queda fijo arriba al scrollear */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-secondary); /* que no se vea el contenido por detrás */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
