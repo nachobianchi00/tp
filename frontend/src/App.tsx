@@ -11,8 +11,8 @@ import Login from './page/login/login';
 import Register from './page/register/register';
 import { AuthProvider } from './context/authContext/authProvider';
 import { useAuth } from './context/authContext/useAuth';
-// import Contact from './page/contact/contact';
-// import AboutUs from './page/aboutUs/aboutUs';
+import Contact from './page/contact/contact';
+import AboutUs from './page/aboutUs/aboutUs';
 import ProtectedRoute from './component/protectedRoute/protectedRoute';
 import CatalogProvider from './context/catalogContext/catalogProvider';
 import Order from './page/order/order';
@@ -69,8 +69,8 @@ function App() {
           {/* ---------- Tienda (clientes) ---------- */}
           <Route element={<ClientLayout />}>
             <Route path="/" element={<Home />} />
-            {/* Pendiente: <Route path="/contacto" element={<Contact />} /> */}
-            {/* Pendiente: <Route path="/sobre-nosotros" element={<AboutUs />} /> */}
+            <Route path="/contacto" element={<Contact />} />
+            <Route path="/sobre-nosotros" element={<AboutUs />} />
             <Route path="/producto/:id" element={<ProductDetail />} />
             <Route path="/carrito" element={<CartRoute />} />
             <Route path="/categorias" element={<Categories />} />

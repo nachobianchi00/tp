@@ -8,9 +8,7 @@
 * 48756 - Gambotto Leonel
 
 ### Repositorios
-* [frontend app](http://hyperlinkToGihubOrGitlab)
-* [backend app](http://hyperlinkToGihubOrGitlab)
-*Nota*: si utiliza un monorepo indicar un solo link con fullstack app.
+* [fullstack app](https://github.com/nachobianchi00/tp)
 
 ## Tema
 ### Descripción
@@ -41,6 +39,9 @@ Adicionales para Aprobación
 
 
 ### Alcance Adicional Voluntario
-*(Pendiente)*
+| Req      | Detalle                                                                                                                             |
+| :------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| CUU/Epic | 1. Cliente gestiona su cuenta (edita sus datos, cambia la contraseña y se da de baja)<br>2. Cliente cancela un pedido pendiente<br> |
+| Otros    | 1. Carga de imágenes de productos desde el panel admin<br>2. Agregar productos al carrito desde el catálogo<br>                     |
 
 

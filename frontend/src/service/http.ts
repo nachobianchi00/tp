@@ -6,8 +6,11 @@ export class HttpError extends Error {
   }
 }
 
+// sale de frontend/.env; si no está definida, usa /api
+const API_URL = import.meta.env.VITE_API_URL ?? '/api';
+
 export async function http<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_URL}${path}`, {
     credentials: 'include', // manda y recibe la cookie de sesión
     ...options,
     headers: { 'Content-Type': 'application/json', ...options.headers },
