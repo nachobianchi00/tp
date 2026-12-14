@@ -4,8 +4,17 @@ import { useCatalog } from '../../context/catalogContext/useCatalog';
 import logo from '../../asset/image/logo.webp';
 import styles from './footer.module.css';
 
+// Cuántas categorías se listan en el footer (el resto, con "Ver todas")
+const MAX_CATEGORIAS_FOOTER = 8;
+
 export default function BarTopFooter() {
   const { categories } = useCatalog();
+
+  // Solo las principales (sin subcategorías), en orden alfabético y recortadas
+  const principales = categories
+    .filter((c) => c.padreId === null)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const visibles = principales.slice(0, MAX_CATEGORIAS_FOOTER);
 
   return (
     <div className={styles.barraSuperior}>
@@ -16,15 +25,20 @@ export default function BarTopFooter() {
       <div className={styles.columnas}>
         <div className={styles.columna}>
           <h3 className={styles.columnaTitulo}>Categorías</h3>
-          {categories.map((category) => (
+          {visibles.map((category) => (
             <Link
               key={category.id}
               to={`/categorias?categoria=${category.id}`}
               className={styles.columnaLink}
             >
               {category.nombre}
-            </Link> 
+            </Link>
           ))}
+          {principales.length > MAX_CATEGORIAS_FOOTER && (
+            <Link to="/categorias" className={`${styles.columnaLink} ${styles.verTodas}`}>
+              Ver todas →
+            </Link>
+          )}
         </div>
 
         <div className={styles.columna}>

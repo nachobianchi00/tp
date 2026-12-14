@@ -78,9 +78,12 @@ export default function DeleteAccount() {
     <>
       <h1 className={styles.titulo}>Eliminar cuenta</h1>
       <p className={styles.texto}>
-        Vas a realizar una solicitud de eliminación de cuenta. Se darán de baja todos tus datos,
-        tu historial de pedidos y el registro de uso que realizaste en la web.
-        La baja se realiza dentro de las próximas 48 hs hábiles.
+        Vas a eliminar tu cuenta. Se darán de baja todos tus datos, tu historial de pedidos
+        y el registro de uso que realizaste en la web.
+      </p>
+      <p className={styles.texto}>
+        Si no tenés pedidos creados, la eliminación es inmediata. Si tenés pedidos, se envía una
+        solicitud al sector administrativo del negocio, que la confirma dentro de las 48 hs hábiles.
       </p>
       <p className={styles.texto}>Para confirmar, ingresá tu contraseña.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}

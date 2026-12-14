@@ -159,27 +159,33 @@
 .barraReferencias {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  justify-content: center;   /* links centrados en la franja */
+  gap: 0.25rem 0.5rem;
   padding: 0.5rem 0.75rem;
   background: var(--color-bg-light);
 }
 
+/* Cada link es una "píldora": se pinta de fondo al pasar el mouse */
 .referenciaLink {
   font-size: 0.85rem;
+  font-weight: 500;
   color: var(--color-text-light);
   text-decoration: none;
-  padding-bottom: 4px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  transition: color 0.15s, background-color 0.15s;
 }
 
 .referenciaLink:hover {
   color: var(--color-primary);
+  background: rgba(52, 128, 177, 0.08);   /* --color-primary muy suave */
 }
 
-.referenciaActiva {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+/* Página actual: píldora azul llena */
+.referenciaActiva,
+.referenciaActiva:hover {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
   font-weight: 600;
 }
 
@@ -239,7 +245,8 @@
   .iconCarrito { width: 34px; height: 34px; }
   .carritoTexto { display: inline; }
 
-  .barraReferencias { gap: 2rem; padding: 0.6rem 1.5rem; }
+  .barraReferencias { gap: 0.75rem; padding: 0.6rem 1.5rem; }
+  .referenciaLink { font-size: 0.9rem; padding: 0.4rem 1rem; }
   .barraCategorias { padding: 0.6rem 1.5rem; }
 }
 
@@ -248,8 +255,22 @@
    ============================================ */
 @media (min-width: 1024px) {
   .logo { height: 120px; }
-  .acciones { gap: 1.5rem; margin-left: 4rem; }
+  /* margin-left: auto pega las acciones al borde derecho del contenido */
+  .acciones { gap: 1.5rem; margin-left: auto; }
   .iconUsuario { width: 45px; height: 45px; }
   .carritoBoton { padding: 0.55rem 1.2rem; }
   .iconCarrito { width: 40px; height: 40px; }
+}
+
+/* ============================================
+   XL — pantallas grandes (≥ 1440px, ej. 1920x1080)
+   El fondo sigue ocupando todo el ancho, pero el contenido
+   se limita a 1320px centrados, igual que las góndolas del inicio.
+   ============================================ */
+@media (min-width: 1440px) {
+  .barraSuperior,
+  .barraReferencias {
+    padding-left: calc((100% - 1320px) / 2 + 1.5rem);
+    padding-right: calc((100% - 1320px) / 2 + 1.5rem);
+  }
 }

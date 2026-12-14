@@ -1,77 +1,143 @@
 /* src/page/home/component/categoryCarousel.module.css (mobile-first) */
+
+/* Mismo ancho y márgenes laterales que las góndolas (productCarousel.module.css),
+   así las tarjetas y las filas de productos quedan alineadas. */
 .section {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  position: relative;      /* las flechas se ubican encima de la fila */
   max-width: 1100px;
   margin: 1rem auto;
-  padding: 0 0.5rem;
+  padding: 0 1rem;
 }
 
-/* Ventana que recorta: solo se ve un slide a la vez */
-.viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 16px;
-}
-
-.track {
+/* Fila deslizable: se ven 2 tarjetas en celular, 3 en tablet y 4 en escritorio */
+.row {
+  --gap: 0.75rem;
+  --visibles: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  transition: transform 0.4s ease;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.slide {
-  flex: 0 0 100%;
-  min-height: 180px;
-  padding: 1rem;
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  /* ancho = (fila - huecos entre tarjetas) / tarjetas visibles */
+  flex: 0 0 calc((100% - (var(--visibles) - 1) * var(--gap)) / var(--visibles));
+  scroll-snap-align: start;
+}
+
+/* Toda la tarjeta es el link a la categoría */
+.card {
+  height: 100%;
+  min-height: 130px;
+  padding: 1rem 0.75rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.5rem;
+  border-radius: 12px;     /* igual que las góndolas */
   background: var(--color-primary);
   color: var(--color-secondary);
   text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s, transform 0.15s;
+}
+
+.card:hover,
+.card:focus-visible {
+  background: var(--color-primary-dark);
+  transform: translateY(-2px);
+}
+
+.iconCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
 }
 
 .title {
-  margin: 0;
-  font-size: 1.5rem;
-  color: var(--color-secondary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.button {
-  padding: 0.6rem 1.4rem;
-  border-radius: 24px;
-  background: var(--color-secondary);
-  color: var(--color-primary);
+.cta {
+  font-size: 0.8rem;
   font-weight: 600;
-  text-decoration: none;
+  opacity: 0.85;
 }
 
+/* Flechas apoyadas sobre los bordes de la fila, centradas en vertical */
 .arrow {
-  flex-shrink: 0;
+  display: none;           /* en celular no se muestran */
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
   width: 36px;
   height: 36px;
-  border: none;
+  border: 1px solid var(--color-border);
   border-radius: 50%;
-  background: var(--color-bg-light);
+  background: var(--color-secondary);
   color: var(--color-primary);
   font-size: 1.3rem;
+  line-height: 1;
   cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.15s;
 }
 
+.arrow:hover {
+  background: var(--color-bg-light);
+}
+
+/* En el JSX la primera flecha es "anterior" y la segunda "siguiente" */
+.arrow:first-of-type { left: 0; }
+.arrow:last-of-type  { right: 0; }
+
 @media (min-width: 768px) {
-  .section { gap: 1rem; margin: 2rem auto; padding: 0 1rem; }
-  .slide { min-height: 240px; gap: 1.25rem; }
-  .title { font-size: 2rem; }
-  .arrow { width: 44px; height: 44px; font-size: 1.6rem; }
+  .section { margin: 2rem auto 1.5rem; padding: 0 1.5rem; }
+  .row { --gap: 1rem; --visibles: 3; }
+  .card { min-height: 150px; }
+  .iconCircle { width: 56px; height: 56px; }
+  .icon { width: 30px; height: 30px; }
+  .title { font-size: 1.15rem; }
+  .cta { font-size: 0.85rem; }
+}
+
+/* Flechas solo con mouse (igual que en las góndolas) */
+@media (min-width: 768px) and (hover: hover) {
+  .arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 @media (min-width: 1024px) {
-  .slide { min-height: 280px; }
-  .title { font-size: 2.5rem; }
+  .row { --visibles: 4; }
+}
+
+/* Pantallas grandes: mismo ancho máximo que las góndolas */
+@media (min-width: 1440px) {
+  .section { max-width: 1320px; }
 }

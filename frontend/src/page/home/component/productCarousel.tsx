@@ -7,6 +7,8 @@ import { AddToCartButton } from '../../categories/component/productGrid';
 import styles from './productCarousel.module.css';
 
 const MAX_POR_GONDOLA = 8;
+// Cuántas góndolas (filas) se muestran en el inicio, para que la página no sea eterna
+const MAX_GONDOLAS = 4;
 
 export default function ProductCarousel() {
   const { categories, products, loading } = useCatalog();
@@ -41,7 +43,8 @@ export default function ProductCarousel() {
 
       return { categoria, items };
     })
-    .filter((g) => g.items.length > 0); // no mostramos góndolas vacías
+    .filter((g) => g.items.length > 0) // no mostramos góndolas vacías
+    .slice(0, MAX_GONDOLAS);
 
   if (gondolas.length === 0) return null;
 
@@ -87,6 +90,11 @@ export default function ProductCarousel() {
           </ul>
         </section>
       ))}
+
+      {/* el resto de las categorías se ve en la página de categorías */}
+      <Link to="/categorias" className={styles.seeMore}>
+        Ver todas las categorías
+      </Link>
     </div>
   );
 }

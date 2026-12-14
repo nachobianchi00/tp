@@ -225,6 +225,7 @@ const productos = [
   ['Galletitas Camet sin sal', 'Galletitas de agua sin sal agregada.', 1800, 30, ['Galletitas'], 'galletitas-camet-sin-sal.webp'],
   ['Galletitas Criollitas pack x3', 'Galletitas de agua, pack familiar.', 3100, 30, ['Galletitas'], 'galletitas-criollitas-x3.webp'],
   ['Galletitas Porteñitas 130 g', 'Galletitas dulces de hojaldre.', 1400, 35, ['Galletitas'], 'galletitas-portenitas-130g.webp'],
+  ['Sconcitos 9 de Oro 200 gr', 'Galletitas tipo scon.', 1500, 15, ['Galletitas'], 'sconcitos-9-de-oro-200g.webp'],
   // Bebidas
   ['Coca-Cola lata 220 ml x6', 'Gaseosa cola en lata, pack x6.', 5400, 30, ['Gaseosas'], 'coca-cola-lata-220ml-x6.webp'],
   ['Coca-Cola 500 ml x12', 'Gaseosa cola en botella, pack x12.', 14500, 15, ['Gaseosas'], 'coca-cola-500ml-x12.webp'],
@@ -234,6 +235,7 @@ const productos = [
   ['Pepsi cero azúcar 1,5 L', 'Gaseosa cola sin azúcar.', 2400, 35, ['Gaseosas'], 'pepsi-cero-1-5l.webp'],
   ['Agua mineral Benedictino 1,5 L', 'Agua mineral sin gas.', 1300, 60, ['Aguas'], 'agua-benedictino-1-5l.webp'],
   ['Agua mineral Glaciar 6,3 L', 'Agua mineral sin gas en bidón.', 3600, 25, ['Aguas'], 'agua-glaciar-6-3l.webp'],
+  ['Agua con gas Eco de los Andes 500 cc', 'Agua mineral de manantial con gas.', 1500, 20, ['Aguas'], 'agua-con-gas-eco-de-los-andes-500cc.webp'],
   ['Jugo de naranja Citric con pulpa', 'Jugo de naranja 100% exprimido.', 4200, 20, ['Jugos'], 'jugo-naranja-citric-pulpa.webp'],
   // Lácteos
   ['Arroz con leche Tregar 180 g', 'Postre de arroz con leche.', 1100, 40, ['Lácteos'], 'arroz-con-leche-tregar-180g.webp'],

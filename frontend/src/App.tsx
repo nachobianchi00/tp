@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import Header from './component/header/header';
 import Footer from './component/footer/footer';
+import ScrollToTop from './component/scrollToTop/scrollToTop';
 import ProductDetail from './page/productDetail/productDetail';
 import Cart from './page/cart/cart';
 import Checkout from './page/checkout/checkout';
@@ -65,6 +66,8 @@ function App() {
   return (
     <AuthProvider>
       <CatalogProvider>
+        {/* sube al inicio de la página en cada navegación (tienda y admin) */}
+        <ScrollToTop />
         <Routes>
           {/* ---------- Tienda (clientes) ---------- */}
           <Route element={<ClientLayout />}>
